@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Environment files (commit only the .env.example files)
+.env
+.env.*
+!.env.example
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Backend build output
+dist/
+
+# Generated Prisma client
+backend/src/generated/
+
+# Logs & OS / editor files
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+coverage/
