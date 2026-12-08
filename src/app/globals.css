@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+/* Brand palette - Online Laptop Traders.
+   Use the Tailwind tokens (bg-brand-blue, text-brand-orange, ...) instead of raw hex values. */
+:root {
+  --brand-blue: #1e3a8a; /* header */
+  --brand-blue-dark: #1a3478; /* category bar */
+  --brand-navy: #0f172a; /* top bar, buttons, footer */
+  --brand-orange: #fe7914; /* logo orange: buttons, badges, accents. Text ON it: navy (6.8:1), not white (2.6:1) */
+  --brand-orange-text: #b84d00; /* same orange, darkened for orange TEXT on white (5.1:1) */
+  --brand-whatsapp: #16a34a; /* WhatsApp icon backgrounds */
+  --brand-whatsapp-dark: #15803d; /* WhatsApp buttons with white text (meets 4.5:1) */
+  --brand-panel: #e8eef7; /* light blue-grey panels */
+  --brand-card: #f8fafc; /* product image background */
+  --brand-peach: #fff1e6; /* light orange banner */
+
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --muted: #f1f5f9;
+  --border: #e2e8f0;
+}
+
+@theme inline {
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-blue-dark: var(--brand-blue-dark);
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-orange: var(--brand-orange);
+  --color-brand-orange-text: var(--brand-orange-text);
+  --color-brand-whatsapp: var(--brand-whatsapp);
+  --color-brand-whatsapp-dark: var(--brand-whatsapp-dark);
+  --color-brand-panel: var(--brand-panel);
+  --color-brand-card: var(--brand-card);
+  --color-brand-peach: var(--brand-peach);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* Visible keyboard focus everywhere */
+:where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--brand-orange);
+  outline-offset: 2px;
+}
+
+/* Hide scrollbars on horizontal scrollers while keeping them scrollable */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hero slider animations (disabled for prefers-reduced-motion via motion-reduce:animate-none) */
+@theme {
+  --animate-hero-in: hero-in 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-hero-float: hero-float 6s ease-in-out infinite;
+  /* Mobile (< md): shorter and lighter, no rotation */
+  --animate-hero-in-sm: hero-in-sm 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes hero-in-sm {
+    from {
+      opacity: 0;
+      transform: translateX(30px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes hero-in {
+    from {
+      opacity: 0;
+      transform: translateX(14%) rotate(4deg);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes hero-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+}

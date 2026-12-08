@@ -1,22 +1,22 @@
 # Dependencies
 node_modules/
 
-# Environment files (commit only the .env.example files)
+# Environment files (commit only .env.example)
 .env
 .env.*
+.env*.local
 !.env.example
 
-# Next.js
+# Next.js / build output
 .next/
 out/
+dist/
+.vercel/
 next-env.d.ts
 *.tsbuildinfo
 
-# Backend build output
-dist/
-
-# Generated Prisma client
-backend/src/generated/
+# Generated Prisma client (npm run db:generate / postinstall)
+src/generated/
 
 # Logs & OS / editor files
 npm-debug.log*
