@@ -11,8 +11,24 @@ export function listCategories() {
   });
 }
 
+/** Admin: every category with its total product count. */
+export function listCategoriesAdmin() {
+  return prisma.category.findMany({ orderBy: { name: "asc" }, include: { _count: { select: { products: true } } } });
+}
+
 export function createCategory(input: CreateCategoryInput) {
-  const slug = slugify(input.slug ?? input.name);
+  const slug = slugify(input.slug || input.name);
   if (!slug) throw HttpError.badRequest("Could not generate a slug from the category name");
   return prisma.category.create({ data: { name: input.name, slug } });
+}
+
+export function updateCategory(id: string, input: CreateCategoryInput) {
+  const slug = slugify(input.slug || input.name);
+  if (!slug) throw HttpError.badRequest("Could not generate a slug from the category name");
+  return prisma.category.update({ where: { id }, data: { name: input.name, slug } });
+}
+
+/** Products in the category are kept; they just lose their category. */
+export async function deleteCategory(id: string) {
+  await prisma.category.delete({ where: { id } });
 }

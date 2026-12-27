@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
+import { WishlistView } from "@/components/shop/WishlistView";
 import { Container } from "@/components/ui/Container";
-import { Placeholder } from "@/components/ui/Placeholder";
+import { PageHeader } from "@/components/ui/PageHeader";
 
-export const metadata: Metadata = { title: "Wishlist" };
+export const metadata: Metadata = { title: "Wishlist", robots: { index: false } };
 
-export default function Page() {
+export default function WishlistPage() {
   return (
-    <Container className="py-10">
-      <Placeholder title="Wishlist" todo="Saved products (client-side state, later synced to a customer account)." />
-    </Container>
+    <>
+      <PageHeader title="Your wishlist" subtitle="Laptops you saved for later. Saved on this device." crumbs={[{ label: "Wishlist" }]} />
+      <Container className="py-8 md:py-12">
+        <WishlistView />
+      </Container>
+    </>
   );
 }

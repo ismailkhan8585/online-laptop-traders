@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { PaymentMethod } from "@/generated/prisma/enums";
-import { money } from "../schemas";
+import { money, pkPhone } from "../schemas";
 
 export const createSaleSchema = z
   .object({
@@ -21,11 +21,7 @@ export const createSaleSchema = z
     customer: z
       .object({
         name: z.string().trim().min(2).max(100),
-        phone: z
-          .string()
-          .trim()
-          .transform((p) => p.replace(/[\s-]/g, ""))
-          .pipe(z.string().regex(/^(\+92|0)?3\d{9}$/, "Enter a valid Pakistani mobile number, e.g. 03001234567")),
+        phone: pkPhone,
       })
       .optional(),
     notes: z.string().trim().max(1000).optional(),

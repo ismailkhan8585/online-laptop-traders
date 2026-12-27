@@ -3,26 +3,29 @@
 /* Brand palette - Online Laptop Traders.
    Use the Tailwind tokens (bg-brand-blue, text-brand-orange, ...) instead of raw hex values. */
 :root {
-  --brand-blue: #1e3a8a; /* header */
-  --brand-blue-dark: #1a3478; /* category bar */
-  --brand-navy: #0f172a; /* top bar, buttons, footer */
-  --brand-orange: #fe7914; /* logo orange: buttons, badges, accents. Text ON it: navy (6.8:1), not white (2.6:1) */
+  --brand-blue: #1e3a8a; /* royal blue: links, primary buttons */
+  --brand-blue-dark: #1a3478;
+  --brand-ink: #0b1a3d; /* deep navy: header, dark sections, headings */
+  --brand-navy: #0f172a; /* near-black navy: text, footer */
+  --brand-orange: #fe7914; /* logo orange: accents. Text ON it: navy (6.8:1), not white (2.6:1) */
   --brand-orange-text: #b84d00; /* same orange, darkened for orange TEXT on white (5.1:1) */
-  --brand-whatsapp: #16a34a; /* WhatsApp icon backgrounds */
-  --brand-whatsapp-dark: #15803d; /* WhatsApp buttons with white text (meets 4.5:1) */
-  --brand-panel: #e8eef7; /* light blue-grey panels */
-  --brand-card: #f8fafc; /* product image background */
-  --brand-peach: #fff1e6; /* light orange banner */
+  --brand-whatsapp: #16a34a;
+  --brand-whatsapp-dark: #15803d;
+  --brand-panel: #e8eef7;
+  --brand-card: #f4f6fa; /* product image background */
+  --brand-peach: #fff1e6;
+  --brand-surface: #f7f8fb; /* page sections */
 
   --background: #ffffff;
   --foreground: #0f172a;
   --muted: #f1f5f9;
-  --border: #e2e8f0;
+  --border: #e5e9f0;
 }
 
 @theme inline {
   --color-brand-blue: var(--brand-blue);
   --color-brand-blue-dark: var(--brand-blue-dark);
+  --color-brand-ink: var(--brand-ink);
   --color-brand-navy: var(--brand-navy);
   --color-brand-orange: var(--brand-orange);
   --color-brand-orange-text: var(--brand-orange-text);
@@ -31,16 +34,90 @@
   --color-brand-panel: var(--brand-panel);
   --color-brand-card: var(--brand-card);
   --color-brand-peach: var(--brand-peach);
+  --color-brand-surface: var(--brand-surface);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-border: var(--border);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.12);
+  --shadow-card-hover: 0 2px 4px rgb(15 23 42 / 0.04), 0 22px 44px -18px rgb(15 23 42 / 0.28);
+  --shadow-soft: 0 24px 60px -30px rgb(11 26 61 / 0.35);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+/* Grid children may shrink: long text and wide tables scroll or wrap inside their card
+   instead of pushing the whole page wider than the phone. */
+@layer base {
+  :where(.grid) > * {
+    min-width: 0;
+  }
+}
+
+/* iPhone Safari zooms the page when a field with text under 16px gets focus. */
+@media (max-width: 1023px) {
+  input:not([type="checkbox"], [type="radio"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Admin tables: each row becomes a card on phones. Cells take their label from data-label. */
+@media (max-width: 767px) {
+  .stack-table,
+  .stack-table tbody {
+    display: block;
+    min-width: 0;
+  }
+  .stack-table thead {
+    display: none;
+  }
+  .stack-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+    padding: 1rem;
+  }
+  .stack-table tbody tr td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .stack-table tbody tr td:first-child {
+    grid-column: 1 / -1;
+  }
+  .stack-table tbody tr td[data-label]:not(:first-child)::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.125rem;
+    font-size: 11px;
+    font-weight: 500;
+    color: rgb(100 116 139);
+  }
+  .stack-table .line-clamp-1 {
+    -webkit-line-clamp: 2;
+  }
+}
+@media (min-width: 768px) {
+  /* Names stay readable; the table scrolls sideways if there is no room. */
+  .stack-table td .line-clamp-1 {
+    min-width: 11rem;
+  }
 }
 
 /* Visible keyboard focus everywhere */
@@ -57,12 +134,55 @@ body {
   display: none;
 }
 
-/* Hero slider animations (disabled for prefers-reduced-motion via motion-reduce:animate-none) */
+/* Long-form text (policy pages) */
+.prose-shop {
+  color: rgb(51 65 85);
+  line-height: 1.75;
+}
+.prose-shop h2 {
+  margin-top: 2.25rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--brand-ink);
+}
+.prose-shop h3 {
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+  color: var(--brand-ink);
+}
+.prose-shop p {
+  margin-top: 0.75rem;
+}
+.prose-shop ul {
+  margin-top: 0.75rem;
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.prose-shop li {
+  margin-top: 0.4rem;
+}
+.prose-shop li::marker {
+  color: var(--brand-orange);
+}
+.prose-shop a {
+  color: var(--brand-blue);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose-shop strong {
+  color: var(--brand-ink);
+}
+
+/* Animations (disabled for prefers-reduced-motion via motion-reduce:animate-none) */
 @theme {
   --animate-hero-in: hero-in 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-hero-float: hero-float 6s ease-in-out infinite;
-  /* Mobile (< md): shorter and lighter, no rotation */
   --animate-hero-in-sm: hero-in-sm 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-toast-in: toast-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-up: fade-up 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
 
   @keyframes hero-in-sm {
     from {
@@ -93,6 +213,28 @@ body {
     }
     50% {
       transform: translateY(-10px);
+    }
+  }
+
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
     }
   }
 }

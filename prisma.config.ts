@@ -8,6 +8,16 @@ import { defineConfig } from "prisma/config";
 // Load .env / .env.local exactly like Next.js does, so the CLI and the app read the same files.
 loadEnvConfig(process.cwd());
 
+/**
+ * DIRECT_URL if set. Otherwise the pooled DATABASE_URL with "-pooler" removed from the Neon hostname,
+ * which is exactly Neon's direct connection string. So a .env with only DATABASE_URL still works.
+ */
+function directUrl(): string | undefined {
+  if (process.env.DIRECT_URL) return process.env.DIRECT_URL;
+  const pooled = process.env.DATABASE_URL;
+  return pooled?.replace(/-pooler(?=\.)/, "");
+}
+
 export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
@@ -16,7 +26,6 @@ export default defineConfig({
   },
   datasource: {
     // Read directly (not via env()) so `prisma generate` / `npm install` work before .env exists.
-    // migrate/studio/seed fail with a clear error if DIRECT_URL is missing.
-    url: process.env.DIRECT_URL,
+    url: directUrl(),
   },
 });

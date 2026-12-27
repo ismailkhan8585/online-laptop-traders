@@ -45,10 +45,6 @@ export function directionsHref(): string {
   return place ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${shop.name}, ${place}`)}` : "";
 }
 
-/** Item counts shown on the mobile header / bottom bar badges (badges hide at 0).
- *  TODO: real counts from the cart / wishlist state once those exist. */
-export const headerCounts = { wishlist: 0, cart: 0 };
-
 /** https://wa.me link for shop.whatsapp, with an optional pre-filled message. */
 export function whatsappUrl(message?: string): string {
   const number = shop.whatsapp.replace(/\D/g, "");
@@ -89,7 +85,7 @@ export const categoryNav: NavCategory[] = [
   },
   {
     label: "Gaming",
-    href: "/products?search=gaming",
+    href: "/products?category=gaming-laptops",
     children: [
       { label: "RTX laptops", href: "/products?search=RTX" },
       { label: "Asus ROG", href: "/products?search=ROG" },
@@ -139,7 +135,16 @@ export const categoryNav: NavCategory[] = [
       { label: '27" monitors', href: "/products?category=monitors&search=27" },
     ],
   },
-  { label: "Repair Services", href: "/repair" },
+  {
+    label: "Services",
+    href: "/repair",
+    children: [
+      { label: "Laptop repair", href: "/repair" },
+      { label: "Track a repair", href: "/repair/track" },
+      { label: "Sell your laptop", href: "/sell" },
+      { label: "Check warranty", href: "/warranty-check" },
+    ],
+  },
 ];
 
 export const topBarLinks: NavLink[] = [
@@ -147,4 +152,22 @@ export const topBarLinks: NavLink[] = [
   { label: "Contact us", href: "/contact" },
   { label: "Warranty policy", href: "/warranty" },
   { label: "Track order", href: "/track-order" },
+  { label: "Sell your laptop", href: "/sell" },
+  { label: "FAQ", href: "/faq" },
 ];
+
+/**
+ * Checkout settings. Prices are in PKR.
+ * deliveryFee is added to orders below freeDeliveryFrom (set deliveryFee to 0 for free delivery everywhere).
+ */
+export const storeConfig = {
+  deliveryFee: 500,
+  freeDeliveryFrom: 50000,
+  /** Shown at checkout and on the order page when "Bank transfer" is chosen. Empty values are hidden. */
+  bank: {
+    bankName: "",
+    accountTitle: "",
+    accountNumber: "",
+    iban: "",
+  },
+};

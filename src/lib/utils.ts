@@ -1,4 +1,4 @@
-import type { ProductCondition } from "@/types";
+import type { InventoryStatus, OrderStatus, PaymentMethod, PaymentStatus, ProductCondition } from "@/types";
 
 const pkrFormatter = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 0 });
 
@@ -28,6 +28,61 @@ export const conditionLabels: Record<ProductCondition, string> = {
 export function imageUrl(storageKey: string | undefined | null): string | null {
   const key = storageKey?.trim().replace(/^\/+/, "");
   if (!key) return null;
+  if (key.startsWith("media/") || /^https?:\/\//.test(storageKey ?? "")) return key.startsWith("media/") ? `/${key}` : storageKey!.trim();
   const base = process.env.NEXT_PUBLIC_IMAGE_BASE_URL?.replace(/\/+$/, "");
   return base ? `${base}/${key}` : `/${key}`;
 }
+
+const dateFormatter = new Intl.DateTimeFormat("en-PK", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Karachi" });
+const dateTimeFormatter = new Intl.DateTimeFormat("en-PK", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+  timeZone: "Asia/Karachi",
+});
+
+/** "10 Dec 2026" (Pakistan time). */
+export function formatDate(value: string | Date): string {
+  return dateFormatter.format(new Date(value));
+}
+
+/** "10 Dec 2026, 3:45 pm" (Pakistan time). */
+export function formatDateTime(value: string | Date): string {
+  return dateTimeFormatter.format(new Date(value));
+}
+
+export const orderStatusLabels: Record<OrderStatus, string> = {
+  PENDING: "Pending",
+  CONFIRMED: "Confirmed",
+  SHIPPED: "Shipped",
+  COMPLETED: "Delivered",
+  CANCELLED: "Cancelled",
+  RETURNED: "Returned",
+};
+
+export const orderStatusTone: Record<OrderStatus, "neutral" | "blue" | "orange" | "green" | "red"> = {
+  PENDING: "orange",
+  CONFIRMED: "blue",
+  SHIPPED: "blue",
+  COMPLETED: "green",
+  CANCELLED: "red",
+  RETURNED: "neutral",
+};
+
+export const paymentMethodLabels: Record<PaymentMethod, string> = {
+  CASH: "Cash",
+  CARD: "Card",
+  BANK_TRANSFER: "Bank transfer",
+  COD: "Cash on delivery",
+};
+
+export const paymentStatusLabels: Record<PaymentStatus, string> = { UNPAID: "Unpaid", PAID: "Paid", REFUNDED: "Refunded" };
+
+export const inventoryStatusLabels: Record<InventoryStatus, string> = {
+  IN_STOCK: "In stock",
+  RESERVED: "Reserved",
+  SOLD: "Sold",
+  RETURNED: "Returned",
+};

@@ -1,5 +1,9 @@
 import { json, route } from "@/server/api";
+import { assertStaff } from "@/server/auth/staff";
 import { getOrderByNumber } from "@/server/orders/orders.service";
 
-/** GET /api/orders/:orderNumber - order detail. TODO: protect with auth (staff, or the customer who owns the order). */
-export const GET = route<{ orderNumber: string }>(async (_request, { orderNumber }) => json(await getOrderByNumber(orderNumber)));
+/** GET /api/orders/:orderNumber - order detail. Staff only (customers use /track-order). */
+export const GET = route<{ orderNumber: string }>(async (_request, { orderNumber }) => {
+  await assertStaff();
+  return json(await getOrderByNumber(orderNumber));
+});

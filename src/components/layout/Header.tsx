@@ -4,19 +4,19 @@ import { HeaderActions } from "./HeaderActions";
 import { Logo } from "./Logo";
 import { SearchBar } from "./SearchBar";
 
-/** Desktop site header (md and up): logo, search, actions + category bar. Phones use <MobileHeader />. */
+/** Desktop site header (lg and up): logo, search, actions + category bar. Phones and tablets use <MobileHeader />. */
 export function Header() {
   return (
-    <header className="sticky top-0 z-40 hidden shadow-md md:block">
-      <div className="bg-brand-blue">
-        <Container className="flex flex-wrap items-center gap-x-3 gap-y-3 py-3 sm:gap-x-6 md:h-20 md:flex-nowrap md:py-0">
-          <div className="flex items-center gap-2">
-            <Logo href="/" theme="light" layout="horizontal" preload className="h-11 w-auto md:h-[60px]" />
-          </div>
-          <SearchBar className="order-last basis-full md:order-none md:mx-auto md:max-w-2xl md:basis-auto" />
-          <div className="ml-auto md:ml-0">
-            <HeaderActions />
-          </div>
+    <header className="sticky top-0 z-40 hidden shadow-[0_8px_30px_-12px_rgb(11_26_61/0.35)] lg:block">
+      <div className="relative bg-brand-ink">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_120%_at_85%_0%,rgb(37_99_235/0.35),transparent_60%),radial-gradient(40%_120%_at_0%_100%,rgb(254_121_20/0.12),transparent_60%)]"
+        />
+        <Container className="relative flex h-[76px] items-center gap-6">
+          <Logo href="/" theme="light" layout="horizontal" preload className="h-[52px] w-auto" />
+          <SearchBar className="mx-auto max-w-2xl" />
+          <HeaderActions />
         </Container>
       </div>
       <CategoryNav />

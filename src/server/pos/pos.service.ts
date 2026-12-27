@@ -15,7 +15,7 @@ const { Decimal } = Prisma;
  * 3. create a COMPLETED + PAID POS order with its items
  * 4. mark the units SOLD (guarded against concurrent sales)
  */
-export async function createSale(input: CreateSaleInput, createdById?: string) {
+export async function createSale(input: CreateSaleInput, createdById?: string, actorName?: string) {
   const serials = input.items.map((i) => i.serialNumber);
 
   return prisma.$transaction(async (tx) => {
@@ -71,6 +71,7 @@ export async function createSale(input: CreateSaleInput, createdById?: string) {
         notes: input.notes,
         customerId: customer?.id,
         createdById,
+        events: { create: { status: "COMPLETED", message: "Sold in the shop", actor: actorName } },
         items: {
           create: lines.map((l) => ({
             productId: l.unit.productId,

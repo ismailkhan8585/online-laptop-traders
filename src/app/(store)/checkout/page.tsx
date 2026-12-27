@@ -1,16 +1,38 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { CheckoutForm } from "@/components/shop/CheckoutForm";
 import { Container } from "@/components/ui/Container";
-import { Placeholder } from "@/components/ui/Placeholder";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { getCustomer } from "@/server/auth/customer";
 
-export const metadata: Metadata = { title: "Checkout" };
+export const metadata: Metadata = { title: "Checkout", robots: { index: false } };
 
 export default function CheckoutPage() {
   return (
-    <Container className="py-10">
-      <Placeholder
-        title="Checkout"
-        todo="Customer details form (name, phone, address, city), payment method (COD / bank transfer), and POST to an online-orders endpoint (backend: create ONLINE order, reserve units)."
-      />
-    </Container>
+    <>
+      <PageHeader title="Checkout" crumbs={[{ label: "Cart", href: "/cart" }, { label: "Checkout" }]} />
+      <Container className="py-8 md:py-12">
+        <Suspense fallback={<Skeleton className="h-[520px] rounded-3xl" />}>
+          <Checkout />
+        </Suspense>
+      </Container>
+    </>
+  );
+}
+
+async function Checkout() {
+  const customer = await getCustomer().catch(() => null);
+  return (
+    <CheckoutForm
+      defaults={{
+        loggedIn: Boolean(customer),
+        name: customer?.name,
+        phone: customer?.phone,
+        email: customer?.email,
+        address: customer?.address,
+        city: customer?.city,
+      }}
+    />
   );
 }

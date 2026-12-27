@@ -5,7 +5,9 @@ import "server-only";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
 
-const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient; prismaKey?: string };
+// One client per PrismaClient class: in dev, pages and route handlers can load separate copies of the
+// generated module, and a regenerated client (after `prisma generate`) is a new class too.
+const globalForPrisma = globalThis as unknown as { prismaClients?: Map<unknown, { client: PrismaClient; key: string }> };
 
 // Neon suspends an idle database; waking it + connecting can take several seconds.
 // Prisma's default maxWait (2s) then fails with "Unable to start a transaction in the given time".
@@ -23,7 +25,8 @@ function createPrismaClient(connectionString: string): PrismaClient {
  * Created on first use (not at import time), so `next build` never needs a database connection.
  * Kept on globalThis so dev hot reloads reuse one client instead of opening new connection pools.
  * If DATABASE_URL or the client options change while `next dev` runs (`.env` edited, this file edited),
- * a new client is created, so no dev server restart is needed.
+ * or the generated client changes (`prisma generate` after a schema change), a new client is created,
+ * so no dev server restart is needed.
  */
 function getPrisma(): PrismaClient {
   const connectionString = process.env.DATABASE_URL;
@@ -31,12 +34,13 @@ function getPrisma(): PrismaClient {
     throw new Error("DATABASE_URL is not set. Add the POOLED Neon connection string to .env (see .env.example).");
   }
   const key = `${connectionString}#${JSON.stringify(TRANSACTION_OPTIONS)}`;
-  if (!globalForPrisma.prisma || globalForPrisma.prismaKey !== key) {
-    void globalForPrisma.prisma?.$disconnect().catch(() => {});
-    globalForPrisma.prisma = createPrismaClient(connectionString);
-    globalForPrisma.prismaKey = key;
-  }
-  return globalForPrisma.prisma;
+  const clients = (globalForPrisma.prismaClients ??= new Map());
+  const cached = clients.get(PrismaClient);
+  if (cached && cached.key === key) return cached.client;
+  if (cached) void cached.client.$disconnect().catch(() => {});
+  const client = createPrismaClient(connectionString);
+  clients.set(PrismaClient, { client, key });
+  return client;
 }
 
 export const prisma = new Proxy({} as PrismaClient, {

@@ -1,17 +1,17 @@
 "use client";
 
-import { House, LayoutGrid, Search, ShoppingCart, UserRound, type LucideIcon } from "lucide-react";
+import { House, LayoutGrid, Search, ShoppingBag, UserRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { headerCounts } from "@/lib/site";
+import { cartCount, useCart } from "@/lib/shop-store";
 import { cn } from "@/lib/utils";
 import { CountBadge } from "./CountBadge";
 import { requestMobileSearch, useMobileMenu } from "./mobileUi";
 
 const itemClass = "flex h-full w-full flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors";
 
-/** App-style bottom navigation, mobile only (below md). Render inside <Suspense> (reads the path for the active item). */
+/** App-style bottom navigation, phones and tablets (below lg). Render inside <Suspense> (reads the path for the active item). */
 export function MobileBottomNav() {
   return <MobileBottomNavView pathname={usePathname()} />;
 }
@@ -19,16 +19,16 @@ export function MobileBottomNav() {
 /** The bar itself. `pathname` null = no active item (Suspense fallback while the path is not known yet). */
 export function MobileBottomNavView({ pathname }: { pathname: string | null }) {
   const { open: menuOpen, openMenu } = useMobileMenu();
-  const cart = headerCounts.cart;
+  const cart = cartCount(useCart());
 
   const isActive = (href: string) => (pathname === null ? false : href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
     <nav
       aria-label="Quick navigation"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_-4px_rgb(15_23_42/0.08)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_-4px_rgb(15_23_42/0.08)] lg:hidden"
     >
-      <ul className="grid h-16 grid-cols-5">
+      <ul className="mx-auto grid h-16 max-w-xl grid-cols-5">
         <li>
           <NavLink href="/" label="Home" icon={House} active={isActive("/")} />
         </li>
@@ -56,7 +56,7 @@ export function MobileBottomNavView({ pathname }: { pathname: string | null }) {
             href="/cart"
             label="Cart"
             ariaLabel={cart > 0 ? `Cart (${cart} items)` : "Cart"}
-            icon={ShoppingCart}
+            icon={ShoppingBag}
             active={isActive("/cart")}
             badge={<CountBadge count={cart} ringClassName="ring-white" />}
           />

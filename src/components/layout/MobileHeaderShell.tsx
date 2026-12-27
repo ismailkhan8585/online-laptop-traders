@@ -78,13 +78,13 @@ export function MobileHeaderShell({ topBar, menuButton, logo, actions, search }:
     <>
       <header
         className={cn(
-          "fixed inset-x-0 top-0 z-40 transition-[translate,box-shadow] duration-200 ease-out motion-reduce:transition-none md:hidden",
+          "fixed inset-x-0 top-0 z-40 transition-[translate,box-shadow] duration-200 ease-out motion-reduce:transition-none lg:hidden",
           atTop ? "translate-y-0" : "-translate-y-8",
           scrolled && "shadow-[0_6px_20px_-6px_rgb(15_23_42/0.45)]",
         )}
       >
-        <div className="h-8 bg-brand-navy">{topBar}</div>
-        <div className="bg-brand-blue">
+        <div className="h-8 bg-[#060f26]">{topBar}</div>
+        <div className="bg-brand-ink">
           <div className="grid h-[60px] grid-cols-[1fr_auto_1fr] items-center px-4">
             <div className="-ml-2.5 flex items-center gap-1">
               {menuButton}
@@ -115,14 +115,14 @@ export function MobileHeaderShell({ topBar, menuButton, logo, actions, search }:
               searchOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
             )}
           >
-            <div className="overflow-hidden">
+            <div className={searchOpen ? "min-h-0" : "min-h-0 overflow-hidden"}>
               <div className="px-4 pb-3">{search}</div>
             </div>
           </div>
         </div>
       </header>
       {/* Takes the header's full height in the page flow (32 + 60 + 56). */}
-      <div aria-hidden="true" className="h-[148px] md:hidden" />
+      <div aria-hidden="true" className="h-[148px] lg:hidden" />
     </>
   );
 }

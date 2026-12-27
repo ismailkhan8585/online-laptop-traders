@@ -1,12 +1,19 @@
-# Auth (not implemented yet)
+# Auth (implemented)
 
-Planned design for staff login (admin panel + POS), now that the API lives inside the Next.js app:
-
-- `POST /api/auth/login` (Route Handler) or a Server Action: verify email + password (argon2/bcrypt against
-  `User.passwordHash`), then set a session in an `httpOnly`, `secure`, `sameSite=lax` cookie.
-- `POST /api/auth/logout`, `GET /api/auth/me`.
-- `src/server/auth.ts` with `requireUser()` / `requireRole(...roles)` (`ADMIN`, `MANAGER`, `CASHIER`) that read the
-  session cookie via `cookies()`; reject inactive users (`User.isActive = false`).
-- Call them at the top of every Route Handler marked `TODO: protect with auth`, in the admin / POS layouts, and in
-  any Server Action. Pass the user's id as `createdById` to `createSale()` in `src/server/pos`.
-- Optionally a `proxy.ts` (formerly middleware) redirect for `/admin` and `/pos` when no session cookie is present.
+- **Passwords**: Node `scrypt` (`src/server/auth/password.ts`), stored as `scrypt$N$r$p$salt$hash`.
+- **Sessions**: stateless, HMAC-signed `httpOnly` cookies (`src/server/auth/session.ts`), keyed by `SESSION_SECRET`
+  (falls back to a key derived from `DATABASE_URL`). `olt_staff` lasts 12 h, `olt_customer` 30 days.
+  Changing `SESSION_SECRET` logs everyone out.
+- **Staff** (`src/server/auth/staff.ts`): `requireStaffPage(roles)` in admin / POS pages (redirects to
+  `/admin/login`), `assertStaff(roles)` in Route Handlers and Server Actions (401 / 403). Inactive users are rejected.
+  Roles: `ADMIN` everything; `MANAGER` catalog, inventory, messages, reviews, coupons,
+  reports, orders, repairs, POS; `CASHIER` orders, repairs, customers, POS. Store settings and staff: `ADMIN` only.
+- **First admin**: `/admin/setup` works only while no staff account exists, or seed with `ADMIN_EMAIL` /
+  `ADMIN_PASSWORD`.
+- **Customers** (`src/server/auth/customer.ts`): optional website accounts (phone or email + password). Guest checkout
+  needs no account. Signing up with a phone that already has orders requires one of those order numbers.
+  Forgotten password: staff set a new one in Admin → Customers.
+- **Rate limits** (`src/server/rate-limit.ts`): logins, sign-ups, orders, coupons, forms and lookups. Kept in memory, so they
+  reset on restart and are counted per server process.
+- **Guest order pages**: the signed `olt_orders` cookie lists orders placed in that browser, so `/order/<number>` is
+  visible to its buyer; anyone else uses `/track-order` (order number + phone). `/invoice/<number>` follows the same rule.

@@ -22,14 +22,14 @@ export function ProductCardImage({ src, alt, preload = false }: { src: string | 
       src={src}
       alt={alt}
       fill
-      sizes="(min-width: 1024px) 260px, (min-width: 640px) 33vw, 50vw"
+      sizes="(min-width: 1280px) 260px, (min-width: 768px) 33vw, 50vw"
       preload={preload}
       onError={() => setFailedSrc(src)}
       // onError is not attached until hydration: catch images that already failed while the page was loading.
       ref={(img) => {
         if (img?.complete && img.naturalWidth === 0) setFailedSrc(src);
       }}
-      className="object-contain p-3 transition-transform duration-300 group-hover:scale-105"
+      className="object-contain px-3 pt-8 pb-9 transition-transform duration-500 group-hover:scale-[1.06]"
     />
   );
 }

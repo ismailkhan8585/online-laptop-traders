@@ -53,9 +53,12 @@ export interface Product {
   gpu: string | null;
   screen: string | null;
   isPublished: boolean;
+  isFeatured: boolean;
   categoryId: string | null;
   category: Pick<Category, "id" | "name" | "slug"> | null;
   images: ProductImage[];
+  /** Average of approved reviews; only set on listings that load it. */
+  rating?: { average: number; count: number };
   /** Computed by the API: number of IN_STOCK inventory units. */
   stock: number;
   createdAt: ISODate;
@@ -75,6 +78,9 @@ export interface InventoryUnit {
   product: Pick<Product, "id" | "name" | "slug" | "brand" | "condition" | "price" | "salePrice">;
 }
 
+/** A unit as the till sees it (no cost price). */
+export type PosUnit = Pick<InventoryUnit, "id" | "serialNumber" | "warrantyMonths" | "product">;
+
 export interface Customer {
   id: string;
   name: string;
@@ -91,8 +97,16 @@ export interface OrderItem {
   inventoryUnitId: string | null;
   unitPrice: Decimal;
   quantity: number;
-  product: Pick<Product, "id" | "name" | "slug" | "brand">;
-  inventoryUnit: Pick<InventoryUnit, "id" | "serialNumber" | "warrantyMonths"> | null;
+  product: Pick<Product, "id" | "name" | "slug" | "brand"> & { images?: ProductImage[] };
+  inventoryUnit: Pick<InventoryUnit, "id" | "serialNumber" | "warrantyMonths" | "status"> | null;
+}
+
+export interface OrderEvent {
+  id: string;
+  status: OrderStatus | null;
+  message: string;
+  actor: string | null;
+  createdAt: ISODate;
 }
 
 export interface Order {
@@ -105,7 +119,17 @@ export interface Order {
   total: Decimal;
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
+  couponCode: string | null;
+  courier: string | null;
+  trackingNumber: string | null;
+  events?: OrderEvent[];
+  deliveryFee: Decimal;
   notes: string | null;
+  shippingName: string | null;
+  shippingPhone: string | null;
+  shippingEmail: string | null;
+  shippingAddress: string | null;
+  shippingCity: string | null;
   customer: Customer | null;
   createdBy: { id: string; name: string; role: Role } | null;
   items: OrderItem[];
@@ -113,8 +137,14 @@ export interface Order {
   updatedAt: ISODate;
 }
 
+export type ProductSort = "newest" | "price-asc" | "price-desc" | "name";
+
 export interface ProductFilters {
   brand?: string;
+  sort?: ProductSort;
+  minPrice?: number;
+  maxPrice?: number;
+  inStock?: boolean;
   condition?: ProductCondition;
   search?: string;
   category?: string;

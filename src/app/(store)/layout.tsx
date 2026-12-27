@@ -1,11 +1,15 @@
 import { Suspense } from "react";
+import { CartToast } from "@/components/layout/CartToast";
 import { Footer } from "@/components/layout/Footer";
+import { HideOn } from "@/components/layout/HideOn";
 import { Header } from "@/components/layout/Header";
 import { MobileBottomNav, MobileBottomNavView } from "@/components/layout/MobileBottomNav";
 import { MobileHeader } from "@/components/layout/MobileHeader";
 import { MobileMenuDrawer, MobileMenuRouteWatcher } from "@/components/layout/MobileMenu";
+import { AnnouncementBar, SettingsLoader } from "@/components/layout/StoreSettings";
 import { TopBar } from "@/components/layout/TopBar";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
+import { CompareBar } from "@/components/product/Compare";
 
 export default function StoreLayout({ children }: LayoutProps<"/">) {
   return (
@@ -17,7 +21,9 @@ export default function StoreLayout({ children }: LayoutProps<"/">) {
         Skip to content
       </a>
       {/* Phones (below md): MobileHeader + bottom bar + drawer. Desktop: TopBar + Header. */}
+      <SettingsLoader />
       <MobileHeader />
+      <AnnouncementBar />
       <TopBar />
       <Header />
       <main id="main" className="flex-1">
@@ -31,7 +37,16 @@ export default function StoreLayout({ children }: LayoutProps<"/">) {
       <Suspense fallback={null}>
         <MobileMenuRouteWatcher />
       </Suspense>
-      <WhatsAppButton />
+      <Suspense fallback={null}>
+        {/* Would cover the "Place order" button there. */}
+        <HideOn paths={["/cart", "/checkout"]}>
+          <WhatsAppButton />
+        </HideOn>
+      </Suspense>
+      <CartToast />
+      <Suspense fallback={null}>
+        <CompareBar />
+      </Suspense>
     </>
   );
 }

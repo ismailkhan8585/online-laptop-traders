@@ -1,15 +1,15 @@
-import { Heart, Search, ShoppingCart, type LucideIcon } from "lucide-react";
+import { Heart, Search, ShoppingBag } from "lucide-react";
 import Form from "next/form";
 import Link from "next/link";
-import { headerCounts } from "@/lib/site";
-import { CountBadge } from "./CountBadge";
 import { Logo } from "./Logo";
 import { MobileMenuButton } from "./MobileMenu";
 import { MobileHeaderShell } from "./MobileHeaderShell";
 import { MOBILE_SEARCH_INPUT_ID } from "./mobileIds";
+import { SearchSuggest } from "./SearchSuggest";
+import { CartBadge, CartLabel, WishlistBadge, WishlistLabel } from "./ShopCounts";
 import { TopBarMessages } from "./TopBarMessages";
 
-/** Header for screens below md (768px). The desktop header (Header + TopBar) is hidden there. */
+/** Header for phones and tablets (below lg, 1024px). The desktop header (Header + TopBar) is hidden there. */
 export function MobileHeader() {
   return (
     <MobileHeaderShell
@@ -18,8 +18,16 @@ export function MobileHeader() {
       logo={<Logo href="/" theme="light" layout="horizontal" preload linkClassName="py-0.5" className="h-10 w-auto" />}
       actions={
         <>
-          <IconLink href="/wishlist" label="Wishlist" icon={Heart} count={headerCounts.wishlist} />
-          <IconLink href="/cart" label="Cart" icon={ShoppingCart} count={headerCounts.cart} />
+          <Link href="/wishlist" className={iconLink}>
+            <WishlistLabel />
+            <Heart className="size-[22px]" aria-hidden="true" />
+            <WishlistBadge ringClassName="ring-brand-ink" />
+          </Link>
+          <Link href="/cart" className={iconLink}>
+            <CartLabel />
+            <ShoppingBag className="size-[22px]" aria-hidden="true" />
+            <CartBadge ringClassName="ring-brand-ink" />
+          </Link>
         </>
       }
       search={<MobileSearch />}
@@ -27,18 +35,7 @@ export function MobileHeader() {
   );
 }
 
-function IconLink({ href, label, icon: Icon, count }: { href: string; label: string; icon: LucideIcon; count: number }) {
-  return (
-    <Link
-      href={href}
-      aria-label={count > 0 ? `${label} (${count} items)` : label}
-      className="relative flex size-11 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10"
-    >
-      <Icon className="size-[22px]" aria-hidden="true" />
-      <CountBadge count={count} ringClassName="ring-brand-blue" />
-    </Link>
-  );
-}
+const iconLink = "relative flex size-11 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10";
 
 /** Submits to /products?search=... with client-side navigation (next/form). */
 function MobileSearch() {
@@ -48,12 +45,11 @@ function MobileSearch() {
         Search laptops
       </label>
       <Search className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-slate-400" aria-hidden="true" />
-      <input
+      <SearchSuggest
         id={MOBILE_SEARCH_INPUT_ID}
         name="search"
         type="search"
         placeholder="Search laptops, MacBooks…"
-        autoComplete="off"
         enterKeyHint="search"
         // 16px, not 15px: iPhone Safari zooms the whole page when focusing an input with text under 16px.
         className="h-full w-full rounded-full border-0 bg-white pr-12 pl-11 text-base text-brand-navy placeholder:text-[15px] placeholder:text-slate-500 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-300 [&::-webkit-search-cancel-button]:hidden"

@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
+import { CartView } from "@/components/shop/CartView";
 import { Container } from "@/components/ui/Container";
-import { Placeholder } from "@/components/ui/Placeholder";
+import { PageHeader } from "@/components/ui/PageHeader";
 
-export const metadata: Metadata = { title: "Cart" };
+export const metadata: Metadata = { title: "Your cart", robots: { index: false } };
 
 export default function CartPage() {
   return (
-    <Container className="py-10">
-      <Placeholder title="Your cart" todo="Build the cart (client-side state persisted to localStorage, line items, totals in PKR) and link to /checkout." />
-    </Container>
+    <>
+      <PageHeader title="Your cart" crumbs={[{ label: "Cart" }]} />
+      <Container className="py-8 md:py-12">
+        <CartView />
+      </Container>
+    </>
   );
 }

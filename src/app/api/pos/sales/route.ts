@@ -1,10 +1,11 @@
 import { json, parseBody, route } from "@/server/api";
+import { assertStaff } from "@/server/auth/staff";
 import { createSaleSchema } from "@/server/pos/pos.schema";
 import { createSale } from "@/server/pos/pos.service";
 
-/** POST /api/pos/sales - record a counter sale. TODO: protect with auth (CASHIER / MANAGER / ADMIN). */
+/** POST /api/pos/sales - record a counter sale. Any active staff member. */
 export const POST = route(async (request) => {
+  const user = await assertStaff();
   const input = await parseBody(request, createSaleSchema);
-  // TODO: pass the logged-in cashier's id once auth exists: createSale(input, user.id)
-  return json(await createSale(input), 201);
+  return json(await createSale(input, user.id, user.name), 201);
 });

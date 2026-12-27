@@ -1,7 +1,10 @@
 "use client";
 
 import {
+  ArrowLeftRight,
   ChevronRight,
+  CircleHelp,
+  HandCoins,
   Heart,
   LogIn,
   Menu,
@@ -10,6 +13,7 @@ import {
   Phone,
   RotateCcw,
   ShieldCheck,
+  Wrench,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -18,7 +22,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { homeCategories } from "@/lib/categories";
-import { whatsappUrl } from "@/lib/site";
+import { whatsappLink } from "@/lib/settings";
+import { useSettings } from "@/lib/settings-store";
 import { cn } from "@/lib/utils";
 import { Logo } from "./Logo";
 import { closeMobileMenu, useMobileMenu } from "./mobileUi";
@@ -52,13 +57,21 @@ export function MobileMenuButton() {
 }
 
 const accountLinks: { href: string; label: string; icon: LucideIcon }[] = [
-  { href: "/account", label: "Login", icon: LogIn },
-  { href: "/track-order", label: "My orders", icon: Package },
+  { href: "/account", label: "My account", icon: LogIn },
+  { href: "/track-order", label: "Track order", icon: Package },
   { href: "/wishlist", label: "Wishlist", icon: Heart },
+  { href: "/compare", label: "Compare laptops", icon: ArrowLeftRight },
+];
+
+const serviceLinks: { href: string; label: string; icon: LucideIcon }[] = [
+  { href: "/sell", label: "Sell your laptop", icon: HandCoins },
+  { href: "/repair", label: "Repair services", icon: Wrench },
+  { href: "/warranty-check", label: "Check warranty", icon: ShieldCheck },
 ];
 
 const helpLinks: { href: string; label: string; icon: LucideIcon }[] = [
-  { href: "/warranty", label: "Warranty", icon: ShieldCheck },
+  { href: "/faq", label: "FAQ", icon: CircleHelp },
+  { href: "/warranty", label: "Warranty policy", icon: ShieldCheck },
   { href: "/returns", label: "Returns", icon: RotateCcw },
   { href: "/contact", label: "Contact", icon: Phone },
 ];
@@ -71,6 +84,7 @@ const helpLinks: { href: string; label: string; icon: LucideIcon }[] = [
  */
 export function MobileMenuDrawer() {
   const { open, closeMenu } = useMobileMenu();
+  const whatsapp = whatsappLink(useSettings().whatsapp, "Hi! I'm interested in a laptop.");
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -117,7 +131,7 @@ export function MobileMenuDrawer() {
   }, [open, closeMenu]);
 
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <div
         aria-hidden="true"
         onClick={closeMenu}
@@ -170,6 +184,11 @@ export function MobileMenuDrawer() {
               <IconRow key={l.href} {...l} onClick={closeMenu} />
             ))}
           </Section>
+          <Section title="Services">
+            {serviceLinks.map((l) => (
+              <IconRow key={l.href} {...l} onClick={closeMenu} />
+            ))}
+          </Section>
           <Section title="Help">
             {helpLinks.map((l) => (
               <IconRow key={l.href} {...l} onClick={closeMenu} />
@@ -177,9 +196,9 @@ export function MobileMenuDrawer() {
           </Section>
         </nav>
 
-        <div className="shrink-0 border-t border-slate-200 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+        {whatsapp && (<div className="shrink-0 border-t border-slate-200 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
           <a
-            href={whatsappUrl("Hi! I'm interested in a laptop.")}
+            href={whatsapp}
             target="_blank"
             rel="noopener noreferrer"
             className="flex h-12 items-center justify-center gap-2 rounded-full bg-brand-whatsapp-dark text-[15px] font-semibold text-white hover:bg-green-800"
@@ -187,7 +206,7 @@ export function MobileMenuDrawer() {
             <MessageCircle className="size-5" aria-hidden="true" />
             Chat on WhatsApp
           </a>
-        </div>
+        </div>)}
       </div>
     </div>
   );

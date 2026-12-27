@@ -10,6 +10,7 @@ import type {
   Order,
   OrderChannel,
   Paginated,
+  PosUnit,
   Product,
   ProductFilters,
 } from "@/types";
@@ -71,6 +72,7 @@ export const api = {
   products: {
     list: (filters: ProductFilters = {}) => apiFetch<Paginated<Product>>("/products", { query: { ...filters } }),
     getBySlug: (slug: string) => apiFetch<Product>(`/products/${encodeURIComponent(slug)}`),
+    lookup: (ids: string[]) => apiFetch<Product[]>("/products/lookup", { query: { ids: ids.join(",") } }),
     featuredLaptops: (limit?: number) => apiFetch<Paginated<Product>>("/products/featured-laptops", { query: { limit } }),
     update: (id: string, input: Partial<Product>) =>
       apiFetch<Product>(`/products/by-id/${encodeURIComponent(id)}`, { method: "PATCH", body: input }),
@@ -92,6 +94,8 @@ export const api = {
   },
 
   pos: {
+    units: (q: string) => apiFetch<PosUnit[]>("/pos/units", { query: { q } }),
+    customer: (phone: string) => apiFetch<{ name: string } | null>("/pos/units", { query: { phone } }),
     createSale: (input: CreateSaleInput) => apiFetch<Order>("/pos/sales", { method: "POST", body: input }),
   },
 };

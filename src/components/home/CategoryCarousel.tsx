@@ -103,7 +103,7 @@ export function CategoryCarousel({ withImage }: { withImage: string[] }) {
     <section
       aria-label="Shop by category"
       aria-roledescription="carousel"
-      className="group/cats relative border-b border-border pb-6"
+      className="group/cats relative"
     >
       <h2 className="sr-only">Shop by category</h2>
 
@@ -121,9 +121,9 @@ export function CategoryCarousel({ withImage }: { withImage: string[] }) {
               >
                 <span
                   className={cn(
-                    "relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-full bg-[#F1F1F1]",
+                    "relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-full bg-linear-to-b from-white to-brand-panel ring-1 ring-slate-200/80 shadow-card",
                     "max-w-[96px] md:max-w-[150px] lg:max-w-[190px]",
-                    "transition-colors duration-300 group-hover/cat:bg-[#E6E6E6]",
+                    "transition-shadow duration-300 group-hover/cat:shadow-card-hover group-hover/cat:ring-brand-blue/30",
                   )}
                 >
                   {images.has(slug) ? (

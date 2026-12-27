@@ -1,18 +1,27 @@
-import { FeaturedProducts } from "@/components/home/FeaturedProducts";
+import { FeaturedProducts, NewArrivals } from "@/components/home/FeaturedProducts";
 import { Hero } from "@/components/home/Hero";
+import { BrandStrip, HowItWorks, PromoBanners, RepairCta, WhyUs } from "@/components/home/HomeSections";
 import { ShopByCategory } from "@/components/home/ShopByCategory";
 import { Container } from "@/components/ui/Container";
+import { SectionHeading } from "@/components/ui/SectionHeading";
 
 export default function HomePage() {
   return (
-    <Container className="py-6 md:py-8">
-      <Hero />
-      <div className="mt-6 md:mt-8">
-        <ShopByCategory />
-      </div>
-      <div className="mt-10 space-y-10">
+    <div className="bg-linear-to-b from-white via-brand-surface to-white">
+      <Container className="space-y-14 py-6 md:space-y-20 md:py-8">
+        <Hero />
+        <section aria-labelledby="shop-categories">
+          <SectionHeading id="shop-categories" eyebrow="Explore" title="Shop by category" href="/products" linkText="Browse everything" />
+          <ShopByCategory />
+        </section>
         <FeaturedProducts />
-      </div>
-    </Container>
+        <PromoBanners />
+        <NewArrivals />
+        <WhyUs />
+        <BrandStrip />
+        <HowItWorks />
+        <RepairCta />
+      </Container>
+    </div>
   );
 }
