@@ -15,7 +15,7 @@ export function MobileHeader() {
     <MobileHeaderShell
       topBar={<TopBarMessages />}
       menuButton={<MobileMenuButton />}
-      logo={<Logo href="/" theme="light" layout="horizontal" preload linkClassName="py-0.5" className="h-10 w-auto" />}
+      logo={<Logo href="/" theme="light" layout="horizontal" preload linkClassName="py-0.5" className="h-[34px] w-auto min-[380px]:h-10" />}
       actions={
         <>
           <Link href="/wishlist" className={iconLink}>

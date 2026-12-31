@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { InfoPage } from "@/components/shop/InfoPage";
 
-export const metadata: Metadata = { title: "Frequently asked questions", description: "Answers about ordering, delivery, warranty, returns and repairs." };
+export const metadata: Metadata = { title: "Frequently asked questions", description: "Answers about ordering, delivery, warranty and returns." };
 
 const groups: { title: string; items: { q: string; a: ReactNode }[] }[] = [
   {
@@ -62,7 +62,7 @@ const groups: { title: string; items: { q: string; a: ReactNode }[] }[] = [
     ],
   },
   {
-    title: "Warranty, returns and repairs",
+    title: "Warranty and returns",
     items: [
       {
         q: "How do I check my warranty?",
@@ -78,22 +78,6 @@ const groups: { title: string; items: { q: string; a: ReactNode }[] }[] = [
         a: (
           <>
             Contact us within 3 days of delivery. The <Link href="/returns">returns page</Link> explains the steps.
-          </>
-        ),
-      },
-      {
-        q: "Do you buy used laptops?",
-        a: (
-          <>
-            Yes. Send us the details on the <Link href="/sell">sell your laptop</Link> page and we&apos;ll contact you with an offer.
-          </>
-        ),
-      },
-      {
-        q: "How do I follow my repair?",
-        a: (
-          <>
-            Use the job number on your repair slip on the <Link href="/repair/track">track repair</Link> page.
           </>
         ),
       },

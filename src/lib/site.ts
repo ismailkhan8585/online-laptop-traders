@@ -128,21 +128,12 @@ export const categoryNav: NavCategory[] = [
     ],
   },
   {
-    label: "Monitors",
-    href: "/products?category=monitors",
+    label: "Warranty",
+    href: "/warranty-check",
     children: [
-      { label: '24" monitors', href: "/products?category=monitors&search=24" },
-      { label: '27" monitors', href: "/products?category=monitors&search=27" },
-    ],
-  },
-  {
-    label: "Services",
-    href: "/repair",
-    children: [
-      { label: "Laptop repair", href: "/repair" },
-      { label: "Track a repair", href: "/repair/track" },
-      { label: "Sell your laptop", href: "/sell" },
       { label: "Check warranty", href: "/warranty-check" },
+      { label: "Warranty policy", href: "/warranty" },
+      { label: "Returns & refunds", href: "/returns" },
     ],
   },
 ];
@@ -152,7 +143,6 @@ export const topBarLinks: NavLink[] = [
   { label: "Contact us", href: "/contact" },
   { label: "Warranty policy", href: "/warranty" },
   { label: "Track order", href: "/track-order" },
-  { label: "Sell your laptop", href: "/sell" },
   { label: "FAQ", href: "/faq" },
 ];
 

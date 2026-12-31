@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 
 export const metadata: Metadata = {
   title: "Contact us",
-  description: "Questions about a laptop, an order or a repair? Contact Online Laptop Traders by WhatsApp, phone or the contact form.",
+  description: "Questions about a laptop, an order or your warranty? Contact Online Laptop Traders by WhatsApp, phone or the contact form.",
 };
 
 export default function ContactPage() {
@@ -14,7 +14,7 @@ export default function ContactPage() {
     <>
       <PageHeader
         title="Contact us"
-        subtitle="Need help choosing a laptop, checking an order or booking a repair? We usually reply within a few hours."
+        subtitle="Need help choosing a laptop, checking an order or using your warranty? We usually reply within a few hours."
         crumbs={[{ label: "Contact" }]}
       />
       <Container className="grid items-start gap-8 py-10 md:py-14 lg:grid-cols-[380px_1fr]">

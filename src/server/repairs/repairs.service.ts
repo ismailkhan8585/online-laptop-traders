@@ -34,11 +34,6 @@ export const listRepairsQuery = pagination.extend({
   search: z.string().trim().min(1).max(100).optional(),
 });
 
-export const trackRepairSchema = z.object({
-  jobNumber: z.string().trim().toUpperCase().min(5, "Enter your job number").max(40),
-  phone: pkPhone,
-});
-
 export async function listRepairs(q: z.infer<typeof listRepairsQuery>) {
   const where: Prisma.RepairJobWhereInput = {
     // Default view: jobs still in the shop.
@@ -77,26 +72,4 @@ export async function updateRepair(id: string, input: z.infer<typeof repairSchem
     where: { id },
     data: { ...input, deliveredAt: delivered ? (job.deliveredAt ?? new Date()) : input.status ? null : undefined },
   });
-}
-
-/** Public tracking: needs the job number AND the phone it was booked with. Never returns internal notes. */
-export async function trackRepair(input: z.infer<typeof trackRepairSchema>) {
-  const job = await prisma.repairJob.findUnique({ where: { jobNumber: input.jobNumber } });
-  if (!job || job.customerPhone !== input.phone) {
-    throw HttpError.notFound("We couldn't find a repair with this job number and phone number.");
-  }
-  return {
-    jobNumber: job.jobNumber,
-    status: job.status,
-    device: job.device,
-    problem: job.problem,
-    diagnosis: job.diagnosis,
-    cost: job.finalCost ?? job.estimatedCost ? Number(job.finalCost ?? job.estimatedCost) : null,
-    costIsFinal: job.finalCost !== null,
-    advancePaid: Number(job.advancePaid),
-    expectedAt: job.expectedAt?.toISOString() ?? null,
-    deliveredAt: job.deliveredAt?.toISOString() ?? null,
-    warrantyDays: job.warrantyDays,
-    createdAt: job.createdAt.toISOString(),
-  };
 }

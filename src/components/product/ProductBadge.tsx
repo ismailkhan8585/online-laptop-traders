@@ -19,6 +19,12 @@ export function ConditionBadge({ condition }: { condition: ProductCondition }) {
   return <span className={cn(base, c.className)}>{c.label}</span>;
 }
 
+/** Plain-text condition for the narrow phone cards. */
+export function ConditionText({ condition }: { condition: ProductCondition }) {
+  const tone = { NEW: "text-brand-blue", USED_A: "text-slate-500", USED_B: "text-slate-500", REFURBISHED: "text-teal-700" }[condition];
+  return <span className={cn("shrink-0 text-[11px] font-semibold", tone)}>{conditionBadge[condition].label}</span>;
+}
+
 /** Stacked badges for the top-left of a product image: discount (if on sale) + condition. */
 export function ProductBadge({ condition, percentOff }: { condition: ProductCondition; percentOff: number }) {
   return (

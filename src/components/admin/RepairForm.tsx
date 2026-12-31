@@ -42,7 +42,7 @@ export function RepairForm({ id, values = {} }: { id?: string; values?: RepairVa
         </Card>
         <Card title="Repair work">
           <div className="space-y-4">
-            <Textarea label="What we found" hint="The customer can see this when they track the repair." {...field("diagnosis")} />
+            <Textarea label="What we found" {...field("diagnosis")} />
             <Textarea label="Internal notes" hint="Only staff can see this." className="min-h-20" {...field("internalNotes")} />
           </div>
         </Card>

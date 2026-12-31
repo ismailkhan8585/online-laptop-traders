@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-const pages = ["/", "/products", "/repair", "/repair/track", "/sell", "/warranty-check", "/faq", "/about", "/contact", "/warranty", "/returns", "/delivery", "/privacy", "/terms"];
+const pages = ["/", "/products", "/warranty-check", "/faq", "/about", "/contact", "/warranty", "/returns", "/delivery", "/privacy", "/terms"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();

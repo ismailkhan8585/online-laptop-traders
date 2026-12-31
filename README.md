@@ -1,6 +1,6 @@
 # Online Laptop Traders
 
-Online store, admin panel and point of sale (POS) for a laptop retail and repair business in Pakistan, built as one
+Online store, admin panel and point of sale (POS) for a laptop retail business in Pakistan, built as one
 Next.js app. Prices are in PKR.
 
 ![Store homepage](docs/screenshots/home.webp)
@@ -15,7 +15,7 @@ Next.js app. Prices are in PKR.
 - Cart and checkout with cash on delivery or bank transfer, plus discount coupons
 - Order tracking, order cancellation and printable invoices
 - Optional customer accounts, reviews and back-in-stock requests
-- Repair booking and tracking, laptop trade-in requests, warranty check by serial number
+- Warranty check by serial number
 - Responsive on phones, tablets and desktops
 
 **Admin panel** (`/admin`)

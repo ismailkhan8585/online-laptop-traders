@@ -17,7 +17,8 @@ const ORANGE = "#F97316";
 /**
  * Homepage hero card + carousel (auto-play, swipe, dots, arrows on hover).
  * - lg+: text left (~50%), laptop on a glowing podium right, abstract shapes top-right.
- * - below lg: text first, image below; CTA full width on phones.
+ * - below lg: text first, image below.
+ * - phones: compact, so the heading (sized to stay on two lines), button and laptop all show on the first screen.
  * All slides are stacked in the same grid cell, so the card height never jumps between slides.
  */
 export function HeroSlider() {
@@ -66,7 +67,7 @@ export function HeroSlider() {
       <div aria-hidden="true" className="pointer-events-none absolute right-1/4 bottom-0 -z-10 size-80 rounded-full bg-sky-100/70 blur-3xl" />
       <CornerShapes />
 
-      <div className="grid gap-6 px-5 pt-7 pb-6 sm:px-8 sm:pt-9 lg:min-h-[500px] lg:grid-cols-2 lg:items-center lg:gap-4 lg:py-12 lg:pr-6 lg:pl-12 xl:pl-14">
+      <div className="grid px-5 pt-5 pb-2 sm:gap-6 sm:px-8 sm:pt-9 sm:pb-6 lg:min-h-[500px] lg:grid-cols-2 lg:items-center lg:gap-4 lg:py-12 lg:pr-6 lg:pl-12 xl:pl-14">
         {/* Text: all slides stacked in one grid cell */}
         <div className="relative z-10 grid">
           {heroSlides.map((slide, i) => {
@@ -80,21 +81,21 @@ export function HeroSlider() {
                 aria-hidden={!active}
                 inert={!active}
                 className={cn(
-                  "flex flex-col justify-center [grid-area:1/1] transition-all duration-500 motion-reduce:transition-none",
+                  "flex flex-col justify-start [grid-area:1/1] sm:justify-center transition-all duration-500 motion-reduce:transition-none",
                   active ? "visible translate-y-0 opacity-100" : "invisible translate-y-3 opacity-0",
                 )}
               >
                 {/* Pill badge + thin line */}
                 <div className="flex items-center gap-3">
-                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#1E3A8A] px-3 py-1.5 text-[11px] font-bold tracking-wider text-white uppercase shadow-sm sm:text-xs">
-                    <ShieldCheck className="size-4" aria-hidden="true" />
+                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#1E3A8A] px-2.5 py-1 text-[10px] font-bold tracking-wider text-white uppercase shadow-sm sm:px-3 sm:py-1.5 sm:text-xs">
+                    <ShieldCheck className="size-3.5 sm:size-4" aria-hidden="true" />
                     {slide.badge}
                   </span>
-                  <span aria-hidden="true" className="h-px max-w-28 flex-1 bg-linear-to-r from-blue-500 to-blue-500/0" />
+                  <span aria-hidden="true" className="h-px max-w-28 flex-1 bg-linear-to-r max-sm:hidden from-blue-500 to-blue-500/0" />
                 </div>
 
                 <h2
-                  className="mt-5 text-[34px] leading-[1.08] font-extrabold tracking-tight sm:text-[44px] lg:text-[48px] xl:text-[56px]"
+                  className="mt-3.5 text-[clamp(24px,calc((100vw-72px)/9.4),40px)] leading-[1.12] font-extrabold sm:mt-5 sm:leading-[1.08] tracking-tight sm:text-[44px] lg:text-[48px] xl:text-[56px]"
                   style={{ color: NAVY }}
                 >
                   {slide.headingLine1}
@@ -106,24 +107,24 @@ export function HeroSlider() {
                   {slide.headingEnd}
                 </h2>
 
-                <p className="mt-5 line-clamp-2 max-w-[32rem] text-base font-medium text-slate-600 sm:text-lg">
+                <p className="mt-3.5 max-w-[32rem] text-sm leading-snug font-medium text-pretty text-slate-600 sm:mt-5 sm:line-clamp-2 sm:text-lg">
                   {slide.description}
                 </p>
 
-                <div className="mt-7">
+                <div className="mt-4 sm:mt-7">
                   <Link
                     href={slide.ctaHref}
                     className={cn(
-                      "group/cta inline-flex w-full items-center justify-between gap-5 rounded-full py-2 pr-2 pl-7 font-bold text-white sm:w-auto",
+                      "group/cta inline-flex items-center justify-between gap-3 rounded-full py-1.5 pr-1.5 pl-5 text-[15px] font-bold text-white sm:gap-5 sm:py-2 sm:pr-2 sm:pl-7 sm:text-base",
                       "bg-linear-to-r from-[#0B1A3D] via-[#1E3A8A] to-[#2563EB]",
                       "shadow-[0_12px_30px_-10px_rgb(37_99_235/0.75)] transition duration-300",
                       "hover:-translate-y-0.5 hover:shadow-[0_18px_38px_-10px_rgb(37_99_235/0.85)] motion-reduce:hover:translate-y-0",
                     )}
                   >
                     {slide.ctaText}
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white">
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white sm:size-10">
                       <ArrowRight
-                        className="size-5 transition-transform duration-300 group-hover/cta:translate-x-0.5"
+                        className="size-4 transition-transform duration-300 sm:size-5 group-hover/cta:translate-x-0.5"
                         style={{ color: ORANGE }}
                         aria-hidden="true"
                       />
@@ -136,7 +137,7 @@ export function HeroSlider() {
         </div>
 
         {/* Image on a glowing podium: all slide images stacked in one 3:2 box */}
-        <div aria-hidden="true" className="relative z-10 mx-auto w-full max-w-[560px] lg:max-w-[600px]">
+        <div aria-hidden="true" className="relative mx-auto w-full max-w-[560px] max-sm:mt-5 max-sm:max-w-[400px] sm:z-10 lg:max-w-[600px]">
           <div className="relative aspect-[3/2]">
             <Podium />
             {heroSlides.map((slide, i) => {
@@ -172,7 +173,7 @@ export function HeroSlider() {
       {/* Dots + arrows. Bottom padding leaves room for the trust strip that overlaps the card. */}
       {heroSlides.length > 1 && (
         <>
-          <div role="group" aria-label="Choose slide" className="relative z-10 flex justify-center gap-0.5 pb-14 lg:pb-16">
+          <div role="group" aria-label="Choose slide" className="relative z-10 flex justify-center gap-0.5 pb-12 sm:pb-14 lg:pb-16">
             {heroSlides.map((slide, i) => (
               <button
                 key={slide.id}
@@ -185,7 +186,7 @@ export function HeroSlider() {
                 <span
                   className={cn(
                     "block h-2 rounded-full transition-all",
-                    i === index ? "w-6 bg-[#1E3A8A]" : "w-2 bg-slate-300 hover:bg-slate-400",
+                    i === index ? "w-6 bg-[#1E3A8A]" : "w-2 bg-slate-400/70 hover:bg-slate-500 sm:bg-slate-300 sm:hover:bg-slate-400",
                   )}
                 />
               </button>
@@ -238,7 +239,7 @@ function CornerShapes() {
       aria-hidden="true"
       viewBox="0 0 640 420"
       preserveAspectRatio="xMaxYMin meet"
-      className="pointer-events-none absolute top-0 right-0 -z-10 h-44 w-auto opacity-60 sm:h-56 lg:h-[78%] lg:opacity-100"
+      className="pointer-events-none absolute top-0 right-0 -z-10 h-28 w-auto opacity-60 sm:h-56 lg:h-[78%] lg:opacity-100"
     >
       <defs>
         <linearGradient id="hero-blue" x1="0" y1="0" x2="1" y2="1">

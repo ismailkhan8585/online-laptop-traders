@@ -126,7 +126,7 @@ export function CompareView() {
           </Link>
         }
       >
-        Tap the compare icon on 2 to {COMPARE_MAX} laptops to see them side by side.
+        Open a laptop and tap “Add to compare”. You can compare 2 to {COMPARE_MAX} laptops side by side.
       </EmptyState>
     );
   }

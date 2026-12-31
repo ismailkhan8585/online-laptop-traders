@@ -42,7 +42,6 @@ const helpLinks: NavLink[] = [
   { label: "Returns & refunds", href: "/returns" },
   { label: "Delivery info", href: "/delivery" },
   { label: "Track order", href: "/track-order" },
-  { label: "Track repair", href: "/repair/track" },
   { label: "Check warranty", href: "/warranty-check" },
   { label: "FAQ", href: "/faq" },
 ];
@@ -50,8 +49,6 @@ const helpLinks: NavLink[] = [
 const companyLinks: NavLink[] = [
   { label: "About us", href: "/about" },
   { label: "Contact us", href: "/contact" },
-  { label: "Repair services", href: "/repair" },
-  { label: "Sell your laptop", href: "/sell" },
   { label: "Privacy policy", href: "/privacy" },
   { label: "Terms & conditions", href: "/terms" },
 ];

@@ -71,7 +71,7 @@ async function Repair({ params, searchParams }: PageProps<"/admin/repairs/[id]">
       />
       {sp.created === "1" && (
         <p role="status" className="mb-6 rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-800">
-          Repair job created. Print the slip for the customer: they can follow the repair on the website with the job number.
+          Repair job created. Print the slip for the customer. They need the job number to ask about the repair.
         </p>
       )}
       <RepairForm

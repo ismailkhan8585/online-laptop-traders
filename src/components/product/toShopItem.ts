@@ -14,6 +14,8 @@ export interface ShopItem {
   price: number;
   originalPrice: number;
   stock: number;
+  /** Short spec line, e.g. "Intel Core i7-8850H · 16GB · 512GB SSD". Missing on items saved before it was added. */
+  specs?: string;
 }
 
 export function toShopItem(product: Product): ShopItem {
@@ -29,6 +31,7 @@ export function toShopItem(product: Product): ShopItem {
     price: current,
     originalPrice: original,
     stock: product.stock,
+    specs: [product.processor?.replace(/\s*\(.*\)/, ""), product.ram, product.storage].filter(Boolean).join(" · "),
   };
 }
 

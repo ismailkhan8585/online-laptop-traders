@@ -70,7 +70,7 @@ async function Slip({ params }: { params: PageProps<"/print/repair/[id]">["param
             ))}
         </dl>
         <p className="mt-6 text-xs text-slate-500">
-          Please bring this slip when you collect your laptop. Follow the repair on our website under Track a repair, with the job number above and your phone number.
+          Please bring this slip when you collect your laptop. For an update, contact us and mention the job number above.
         </p>
         <div className="mt-14 flex justify-between text-xs text-slate-500">
           <span className="w-44 border-t border-slate-400 pt-1 text-center">Customer signature</span>

@@ -26,13 +26,13 @@ function TrustStrip() {
       className="relative z-10 mx-3 -mt-10 grid grid-cols-2 gap-y-1 rounded-2xl bg-white/90 p-2 shadow-[0_14px_40px_-14px_rgb(15_23_42/0.25)] ring-1 ring-slate-200/70 backdrop-blur-md sm:mx-6 lg:mx-10 lg:-mt-12 lg:grid-cols-4 lg:divide-x lg:divide-slate-200 lg:p-0"
     >
       {trustItems.map(({ icon: Icon, title, subtitle }) => (
-        <li key={title} className="flex min-w-0 items-center gap-2.5 px-2 py-2.5 sm:gap-3 sm:px-4 lg:px-6 lg:py-5">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[#2563EB] sm:size-11">
-            <Icon className="size-[18px] sm:size-[22px]" strokeWidth={2} aria-hidden="true" />
+        <li key={title} className="flex min-w-0 items-center gap-2 px-1.5 py-2 sm:gap-3 sm:py-2.5 sm:px-4 lg:px-6 lg:py-5">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[#2563EB] sm:size-11">
+            <Icon className="size-4 sm:size-[22px]" strokeWidth={2} aria-hidden="true" />
           </span>
           <span className="min-w-0">
-            <span className="block text-[13px] leading-tight font-bold text-[#0B1A3D] sm:text-[15px]">{title}</span>
-            <span className="mt-0.5 block text-xs text-slate-500 sm:text-[13px]">{subtitle}</span>
+            <span className="block text-xs leading-tight font-bold text-[#0B1A3D] sm:text-[15px]">{title}</span>
+            <span className="mt-0.5 block text-[11px] leading-tight text-slate-500 sm:leading-normal sm:text-[13px]">{subtitle}</span>
           </span>
         </li>
       ))}

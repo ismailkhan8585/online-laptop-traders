@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CheckoutForm } from "@/components/shop/CheckoutForm";
 import { Container } from "@/components/ui/Container";
+import { CheckoutSteps } from "@/components/shop/CheckoutSteps";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { getCustomer } from "@/server/auth/customer";
@@ -11,7 +12,9 @@ export const metadata: Metadata = { title: "Checkout", robots: { index: false } 
 export default function CheckoutPage() {
   return (
     <>
-      <PageHeader title="Checkout" crumbs={[{ label: "Cart", href: "/cart" }, { label: "Checkout" }]} />
+      <PageHeader title="Checkout" crumbs={[{ label: "Cart", href: "/cart" }, { label: "Checkout" }]}>
+        <CheckoutSteps current={2} />
+      </PageHeader>
       <Container className="py-8 md:py-12">
         <Suspense fallback={<Skeleton className="h-[520px] rounded-3xl" />}>
           <Checkout />

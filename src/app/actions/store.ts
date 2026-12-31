@@ -61,12 +61,7 @@ export async function sendMessageAction(_prev: ActionState, formData: FormData):
     await createMessage(input);
     return {
       ok: true,
-      message:
-        input.type === "REPAIR"
-          ? "Thanks! Your repair request has been received. Our technician will call you shortly."
-          : input.type === "TRADE_IN"
-            ? "Thanks! We've received your laptop's details and will contact you with an offer."
-          : "Thanks for your message! We'll get back to you within a few hours.",
+      message: "Thanks for your message! We'll get back to you within a few hours.",
     };
   } catch (err) {
     return actionError(err, values);

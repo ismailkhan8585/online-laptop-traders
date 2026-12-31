@@ -11,7 +11,6 @@ import {
   Search,
   ShieldCheck,
   Truck,
-  Wrench,
   type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
@@ -218,33 +217,30 @@ export function HowItWorks() {
 }
 
 // ------------------------------------------------------------------------------------------------
-// Repair CTA
+// Warranty CTA
 // ------------------------------------------------------------------------------------------------
 
-export function RepairCta() {
+export function WarrantyCta() {
   return (
     <section
-      aria-labelledby="repair-cta"
+      aria-labelledby="warranty-cta"
       className="relative overflow-hidden rounded-[2rem] bg-linear-to-r from-brand-orange to-[#ff9d4d] px-6 py-10 sm:px-10 md:py-12"
     >
-      <Wrench aria-hidden="true" className="pointer-events-none absolute -right-6 -bottom-10 size-56 rotate-12 text-white/20" strokeWidth={1.25} />
+      <ShieldCheck aria-hidden="true" className="pointer-events-none absolute -right-6 -bottom-10 size-56 rotate-12 text-white/20" strokeWidth={1.25} />
       <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
         <div className="max-w-xl">
-          <p className="text-xs font-bold tracking-[0.14em] text-brand-ink/70 uppercase">Laptop repair services</p>
-          <h2 id="repair-cta" className="mt-2 text-[26px] leading-tight font-extrabold text-brand-ink md:text-[32px]">
-            Screen, keyboard, battery or motherboard problems?
+          <p className="text-xs font-bold tracking-[0.14em] text-brand-ink/70 uppercase">Shop warranty</p>
+          <h2 id="warranty-cta" className="mt-2 text-[26px] leading-tight font-extrabold text-brand-ink md:text-[32px]">
+            Bought a laptop from us? Check your warranty
           </h2>
-          <p className="mt-2 text-[15px] text-brand-ink/80">Book a repair with our in-house technicians. Free diagnosis at our store.</p>
+          <p className="mt-2 text-[15px] text-brand-ink/80">Enter the serial number from your invoice to see your warranty status.</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Link href="/repair" className={buttonClass({ variant: "dark", size: "lg" })}>
-            <Wrench className="size-4" aria-hidden="true" />
-            Book a repair
+          <Link href="/warranty-check" className={buttonClass({ variant: "dark", size: "lg" })}>
+            <ShieldCheck className="size-4" aria-hidden="true" />
+            Check warranty
           </Link>
-          <Link href="/sell" className={buttonClass({ variant: "light", size: "lg" })}>
-            Sell your laptop
-          </Link>
-          <WhatsAppLink message="Hi! I need a laptop repair." className={buttonClass({ variant: "light", size: "lg" })}>
+          <WhatsAppLink message="Hi! I have a question about my warranty." className={buttonClass({ variant: "light", size: "lg" })}>
             <MessageCircle className="size-4 text-green-600" aria-hidden="true" />
             Ask on WhatsApp
           </WhatsAppLink>

@@ -22,6 +22,13 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // Pages that were removed from the store: old links and bookmarks still lead somewhere useful.
+  async redirects() {
+    return [
+      { source: "/repair/:path*", destination: "/contact", permanent: false },
+      { source: "/sell", destination: "/contact", permanent: false },
+    ];
+  },
   images: {
     remotePatterns: imageBase ? [new URL(`${imageBase}/**`)] : [],
   },

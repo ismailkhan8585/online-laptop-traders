@@ -66,7 +66,7 @@ marks the units `SOLD` (guarded against two tills selling the same unit), upsert
   `src/lib/site.ts` only holds the defaults used until then.
 - **Coupon**: checked again inside the checkout transaction. Cancelling an order gives the use back.
 - **Review**: one per customer and product, shown after approval in Admin → Reviews.
-- **RepairJob**: customers follow it at `/repair/track` with the job number and phone number. Internal notes stay private.
+- **RepairJob**: used in the admin panel only, for laptops left at the shop.
 - **OrderEvent**: the history shown on each order in the admin panel.
 - Items without a serial number (RAM, bags, chargers): use "Or generate codes" when adding stock.
 

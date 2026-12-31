@@ -4,7 +4,7 @@ import {
   ArrowLeftRight,
   ChevronRight,
   CircleHelp,
-  HandCoins,
+  FileText,
   Heart,
   LogIn,
   Menu,
@@ -13,7 +13,6 @@ import {
   Phone,
   RotateCcw,
   ShieldCheck,
-  Wrench,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -63,15 +62,10 @@ const accountLinks: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/compare", label: "Compare laptops", icon: ArrowLeftRight },
 ];
 
-const serviceLinks: { href: string; label: string; icon: LucideIcon }[] = [
-  { href: "/sell", label: "Sell your laptop", icon: HandCoins },
-  { href: "/repair", label: "Repair services", icon: Wrench },
-  { href: "/warranty-check", label: "Check warranty", icon: ShieldCheck },
-];
-
 const helpLinks: { href: string; label: string; icon: LucideIcon }[] = [
+  { href: "/warranty-check", label: "Check warranty", icon: ShieldCheck },
+  { href: "/warranty", label: "Warranty policy", icon: FileText },
   { href: "/faq", label: "FAQ", icon: CircleHelp },
-  { href: "/warranty", label: "Warranty policy", icon: ShieldCheck },
   { href: "/returns", label: "Returns", icon: RotateCcw },
   { href: "/contact", label: "Contact", icon: Phone },
 ];
@@ -181,11 +175,6 @@ export function MobileMenuDrawer() {
           </Section>
           <Section title="Account">
             {accountLinks.map((l) => (
-              <IconRow key={l.href} {...l} onClick={closeMenu} />
-            ))}
-          </Section>
-          <Section title="Services">
-            {serviceLinks.map((l) => (
               <IconRow key={l.href} {...l} onClick={closeMenu} />
             ))}
           </Section>

@@ -1,6 +1,6 @@
 import { FeaturedProducts, NewArrivals } from "@/components/home/FeaturedProducts";
 import { Hero } from "@/components/home/Hero";
-import { BrandStrip, HowItWorks, PromoBanners, RepairCta, WhyUs } from "@/components/home/HomeSections";
+import { BrandStrip, HowItWorks, PromoBanners, WarrantyCta, WhyUs } from "@/components/home/HomeSections";
 import { ShopByCategory } from "@/components/home/ShopByCategory";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -20,7 +20,7 @@ export default function HomePage() {
         <WhyUs />
         <BrandStrip />
         <HowItWorks />
-        <RepairCta />
+        <WarrantyCta />
       </Container>
     </div>
   );

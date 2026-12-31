@@ -29,7 +29,7 @@ export function ProductCardImage({ src, alt, preload = false }: { src: string | 
       ref={(img) => {
         if (img?.complete && img.naturalWidth === 0) setFailedSrc(src);
       }}
-      className="object-contain px-3 pt-8 pb-9 transition-transform duration-500 group-hover:scale-[1.06]"
+      className="object-contain p-1 transition-transform duration-500 max-sm:object-bottom sm:p-2 group-hover:scale-[1.06]"
     />
   );
 }

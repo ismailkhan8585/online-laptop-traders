@@ -19,6 +19,3 @@ export const repairStatusTone: Record<RepairStatus, "neutral" | "blue" | "orange
   DELIVERED: "green",
   CANCELLED: "red",
 };
-
-/** Normal order of work (CANCELLED can happen at any point). */
-export const repairSteps: RepairStatus[] = ["RECEIVED", "DIAGNOSING", "WAITING_APPROVAL", "IN_REPAIR", "READY", "DELIVERED"];
