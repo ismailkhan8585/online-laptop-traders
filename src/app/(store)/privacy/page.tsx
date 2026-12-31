@@ -15,7 +15,7 @@ export default function PrivacyPage() {
       </ul>
       <h2>How we use it</h2>
       <ul>
-        <li>To confirm, deliver and support your orders, warranty claims and repairs</li>
+        <li>To confirm, deliver and support your orders and warranty claims</li>
         <li>To reply to your messages</li>
         <li>To keep accurate sales and accounting records</li>
       </ul>

@@ -1,4 +1,4 @@
-import { Banknote, Download, ReceiptText, TrendingUp, Wrench } from "lucide-react";
+import { Banknote, Clock, Download, ReceiptText, TrendingUp } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -26,7 +26,6 @@ export default function ReportsPage({ searchParams }: PageProps<"/admin/reports"
 
 const exportLabels: Record<(typeof EXPORTS)[number], { name: string; dated: boolean }> = {
   orders: { name: "Orders", dated: true },
-  repairs: { name: "Repairs", dated: true },
   products: { name: "Products", dated: false },
   inventory: { name: "Inventory", dated: false },
   customers: { name: "Customers", dated: false },
@@ -77,8 +76,8 @@ async function Report({ searchParams }: { searchParams: PageProps<"/admin/report
           icon={TrendingUp}
           tone="green"
         />
-        <StatCard label="Average order" value={formatPKR(r.averageOrder)} hint={`${formatPKR(r.unpaid)} not paid yet`} icon={ReceiptText} tone="violet" />
-        <StatCard label="Repairs handed over" value={formatPKR(r.repairs.total)} hint={`${r.repairs.count} job${r.repairs.count === 1 ? "" : "s"}, not included in sales`} icon={Wrench} tone="orange" />
+        <StatCard label="Average order" value={formatPKR(r.averageOrder)} hint="Sales divided by orders" icon={ReceiptText} tone="violet" />
+        <StatCard label="Not paid yet" value={formatPKR(r.unpaid)} hint="Orders still waiting for payment" icon={Clock} tone="orange" />
       </div>
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
@@ -151,7 +150,7 @@ async function Report({ searchParams }: { searchParams: PageProps<"/admin/report
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-xs text-slate-500">Orders and repairs use the period above. Products, inventory and customers include everything.</p>
+        <p className="mt-3 text-xs text-slate-500">Orders use the period above. Products, inventory and customers include everything.</p>
       </Card>
     </div>
   );

@@ -31,7 +31,7 @@ cookie (401 without, 403 for a role that is not allowed); see [AUTH-PLAN.md](../
 | GET | `/api/products/lookup?ids=a,b` | Current price / stock for cart and wishlist items |
 | GET | `/api/products/suggest?q=` | Up to 6 matches for the search box |
 | GET | `/api/pos/units?q=` or `?phone=` | POS: in-stock units by name / serial, or a customer's name by phone |
-| GET | `/api/admin/export/:kind?from=&to=` | CSV download: `orders`, `products`, `customers`, `inventory`, `repairs` (admin, manager) |
+| GET | `/api/admin/export/:kind?from=&to=` | CSV download: `orders`, `products`, `customers`, `inventory` (admin, manager) |
 | POST | `/api/admin/upload` | Multipart `productId` + `files`: store product photos (max 4 MB each) |
 | GET | `/media/:id` | Serves an uploaded image |
 
@@ -66,7 +66,7 @@ marks the units `SOLD` (guarded against two tills selling the same unit), upsert
   `src/lib/site.ts` only holds the defaults used until then.
 - **Coupon**: checked again inside the checkout transaction. Cancelling an order gives the use back.
 - **Review**: one per customer and product, shown after approval in Admin → Reviews.
-- **RepairJob**: used in the admin panel only, for laptops left at the shop.
+- **RepairJob**: not used by the app any more. The table is kept so no database change is needed.
 - **OrderEvent**: the history shown on each order in the admin panel.
 - Items without a serial number (RAM, bags, chargers): use "Or generate codes" when adding stock.
 

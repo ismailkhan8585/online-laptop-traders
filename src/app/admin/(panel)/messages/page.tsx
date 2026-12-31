@@ -1,6 +1,5 @@
-import { Archive, BellRing, HandCoins, Inbox, Mail, MailOpen, Phone, Trash2, Wrench } from "lucide-react";
+import { Archive, BellRing, Inbox, Mail, MailOpen, Phone, Trash2 } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { deleteMessageAction, messageStatusAction } from "@/app/actions/admin";
@@ -18,7 +17,7 @@ export const metadata: Metadata = { title: "Messages" };
 export default function MessagesPage({ searchParams }: PageProps<"/admin/messages">) {
   return (
     <>
-      <AdminHeader title="Messages" description="Contact, repair, trade-in and back-in-stock requests from the website." />
+      <AdminHeader title="Messages" description="Contact messages and back-in-stock requests from the website." />
       <Suspense fallback={<Skeleton className="h-[480px] rounded-2xl" />}>
         <Messages searchParams={searchParams} />
       </Suspense>
@@ -58,8 +57,6 @@ async function Messages({ searchParams }: { searchParams: PageProps<"/admin/mess
           items={[
             { label: "All types", href: href({ type: undefined }), active: !q.type },
             { label: "Contact", href: href({ type: "CONTACT" }), active: q.type === "CONTACT" },
-            { label: "Repair", href: href({ type: "REPAIR" }), active: q.type === "REPAIR" },
-            { label: "Trade-in", href: href({ type: "TRADE_IN" }), active: q.type === "TRADE_IN" },
             { label: "Stock alerts", href: href({ type: "STOCK_ALERT" }), active: q.type === "STOCK_ALERT" },
           ]}
         />
@@ -85,15 +82,7 @@ async function Messages({ searchParams }: { searchParams: PageProps<"/admin/mess
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="font-bold text-brand-ink">{m.name}</p>
-                    {m.type === "REPAIR" ? (
-                      <Badge tone="orange">
-                        <Wrench className="mr-1 size-3" aria-hidden="true" /> Repair
-                      </Badge>
-                    ) : m.type === "TRADE_IN" ? (
-                      <Badge tone="green">
-                        <HandCoins className="mr-1 size-3" aria-hidden="true" /> Trade-in
-                      </Badge>
-                    ) : m.type === "STOCK_ALERT" ? (
+                    {m.type === "STOCK_ALERT" ? (
                       <Badge tone="blue">
                         <BellRing className="mr-1 size-3" aria-hidden="true" /> Stock alert
                       </Badge>
@@ -132,14 +121,6 @@ async function Messages({ searchParams }: { searchParams: PageProps<"/admin/mess
               )}
               <p className="mt-2 text-sm whitespace-pre-line text-slate-700">{m.message}</p>
               <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-3">
-                {m.type === "REPAIR" && (
-                  <Link
-                    href={`/admin/repairs/new?message=${m.id}`}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-brand-ink px-4 text-sm font-semibold text-white hover:bg-brand-blue"
-                  >
-                    <Wrench className="size-4" aria-hidden="true" /> Create repair job
-                  </Link>
-                )}
                 {m.status !== "READ" && (
                   <StatusButton id={m.id} status="READ" icon={<MailOpen className="size-4" aria-hidden="true" />}>
                     Mark read

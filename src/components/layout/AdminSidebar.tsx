@@ -17,7 +17,6 @@ import {
   Star,
   TicketPercent,
   Users,
-  Wrench,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -33,7 +32,6 @@ type Permission = "sales" | "catalog" | "staff";
 const links: { href: string; label: string; icon: LucideIcon; perm: Permission; badge?: keyof AdminSidebarProps["counts"] }[] = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, perm: "sales" },
   { href: "/admin/orders", label: "Orders", icon: ReceiptText, perm: "sales", badge: "orders" },
-  { href: "/admin/repairs", label: "Repairs", icon: Wrench, perm: "sales", badge: "repairs" },
   { href: "/admin/products", label: "Products", icon: Package, perm: "catalog" },
   { href: "/admin/categories", label: "Categories", icon: FolderTree, perm: "catalog" },
   { href: "/admin/inventory", label: "Inventory", icon: Boxes, perm: "catalog" },
@@ -49,7 +47,7 @@ const links: { href: string; label: string; icon: LucideIcon; perm: Permission; 
 export interface AdminSidebarProps {
   user: { name: string; email: string; role: string };
   permissions: Record<Permission, boolean>;
-  counts: { orders: number; messages: number; reviews: number; repairs: number };
+  counts: { orders: number; messages: number; reviews: number };
 }
 
 export function AdminSidebar({ user, permissions, counts }: AdminSidebarProps) {

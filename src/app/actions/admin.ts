@@ -9,7 +9,6 @@ import { createSession, destroySession } from "@/server/auth/session";
 import { PERMISSIONS, assertStaff } from "@/server/auth/staff";
 import { couponSchema, deleteCoupon, saveCoupon } from "@/server/coupons/coupons.service";
 import { resetCustomerPassword } from "@/server/customers/customers.service";
-import { createRepair, repairSchema, updateRepair } from "@/server/repairs/repairs.service";
 import { clearLogin, limitLogin } from "@/server/rate-limit";
 import { deleteReview, setReviewStatus } from "@/server/reviews/reviews.service";
 import { saveSettings, settingsSchema } from "@/server/settings/settings.service";
@@ -386,26 +385,6 @@ export async function deleteReviewAction(formData: FormData): Promise<void> {
   await deleteReview(String(formData.get("id")));
   revalidateStore();
   refresh();
-}
-
-// ------------------------------------------------------------------------------------------------
-// Repair jobs
-// ------------------------------------------------------------------------------------------------
-
-export async function saveRepairAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const values = formValues(formData);
-  let id = values.id;
-  try {
-    await assertStaff(PERMISSIONS.sales);
-    const input = repairSchema.parse({ ...values, status: values.status || undefined });
-    if (id) await updateRepair(id, input);
-    else id = (await createRepair(input)).id;
-    if (values.id) refresh();
-  } catch (err) {
-    return actionError(err, values);
-  }
-  if (!values.id) redirect(`/admin/repairs/${id}?created=1`);
-  return { ok: true, message: "Repair job saved." };
 }
 
 // ------------------------------------------------------------------------------------------------

@@ -23,7 +23,6 @@ Next.js app. Prices are in PKR.
 - Dashboard, sales and profit reports, CSV downloads
 - Products, categories, photos and stock tracked by serial number
 - Orders with courier details, status history and invoices
-- Repair jobs with printable slips
 - Customers, messages, reviews and coupons
 - Store settings: contact details, delivery fee, bank accounts, announcement bar
 - Staff roles: admin, manager and cashier

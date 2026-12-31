@@ -19,7 +19,7 @@ export function parseRange(sp: { from?: unknown; to?: unknown }) {
 
 /** Sales, cost and profit for orders placed in the range (cancelled and returned orders are left out). */
 export async function getReport({ start, end }: { start: Date; end: Date }) {
-  const [orders, lost, repairs] = await Promise.all([
+  const [orders, lost] = await Promise.all([
     prisma.order.findMany({
       where: { createdAt: { gte: start, lt: end }, status: { notIn: ["CANCELLED", "RETURNED"] } },
       select: {
@@ -45,7 +45,6 @@ export async function getReport({ start, end }: { start: Date; end: Date }) {
       where: { createdAt: { gte: start, lt: end }, status: { in: ["CANCELLED", "RETURNED"] } },
       _count: { _all: true },
     }),
-    prisma.repairJob.findMany({ where: { status: "DELIVERED", deliveredAt: { gte: start, lt: end } }, select: { finalCost: true, estimatedCost: true } }),
   ]);
 
   const products = new Map<string, { id: string; name: string; units: number; revenue: number; profit: number }>();
@@ -107,7 +106,6 @@ export async function getReport({ start, end }: { start: Date; end: Date }) {
     channel,
     cancelled: lost.find((l) => l.status === "CANCELLED")?._count._all ?? 0,
     returned: lost.find((l) => l.status === "RETURNED")?._count._all ?? 0,
-    repairs: { count: repairs.length, total: repairs.reduce((s, r) => s + Number(r.finalCost ?? r.estimatedCost ?? 0), 0) },
     topProducts: [...products.values()].sort((a, b) => b.revenue - a.revenue).slice(0, 10),
     brands: [...brands.entries()].map(([name, total]) => ({ name, total })).sort((a, b) => b.total - a.total),
     payments: [...payments.entries()].map(([method, v]) => ({ method, ...v })).sort((a, b) => b.total - a.total),
@@ -127,7 +125,7 @@ function cell(value: unknown): string {
 const csv = (head: string[], rows: unknown[][]) => "\uFEFF" + [head, ...rows].map((r) => r.map(cell).join(",")).join("\r\n");
 const when = (d: Date) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Karachi", dateStyle: "short", timeStyle: "short" }).format(d);
 
-export const EXPORTS = ["orders", "products", "customers", "inventory", "repairs"] as const;
+export const EXPORTS = ["orders", "products", "customers", "inventory"] as const;
 export type ExportKind = (typeof EXPORTS)[number];
 
 export async function exportCsv(kind: ExportKind, range: { start: Date; end: Date }): Promise<string> {
@@ -174,16 +172,6 @@ export async function exportCsv(kind: ExportKind, range: { start: Date; end: Dat
       return csv(
         ["Serial", "Product", "Brand", "Status", "Cost price", "Warranty (months)", "Notes", "Added"],
         rows.map((u) => [u.serialNumber, u.product.name, u.product.brand, u.status, Number(u.costPrice), u.warrantyMonths, u.notes, when(u.createdAt)]),
-      );
-    }
-    case "repairs": {
-      const rows = await prisma.repairJob.findMany({ where: { createdAt }, orderBy: { createdAt: "asc" } });
-      return csv(
-        ["Job", "Date", "Status", "Customer", "Phone", "Device", "Problem", "Estimate", "Final cost", "Advance", "Delivered"],
-        rows.map((r) => [
-          r.jobNumber, when(r.createdAt), r.status, r.customerName, r.customerPhone, r.device, r.problem,
-          r.estimatedCost ? Number(r.estimatedCost) : null, r.finalCost ? Number(r.finalCost) : null, Number(r.advancePaid), r.deliveredAt ? when(r.deliveredAt) : null,
-        ]),
       );
     }
   }

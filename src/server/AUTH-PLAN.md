@@ -7,7 +7,7 @@
 - **Staff** (`src/server/auth/staff.ts`): `requireStaffPage(roles)` in admin / POS pages (redirects to
   `/admin/login`), `assertStaff(roles)` in Route Handlers and Server Actions (401 / 403). Inactive users are rejected.
   Roles: `ADMIN` everything; `MANAGER` catalog, inventory, messages, reviews, coupons,
-  reports, orders, repairs, POS; `CASHIER` orders, repairs, customers, POS. Store settings and staff: `ADMIN` only.
+  reports, orders, POS; `CASHIER` orders, customers, POS. Store settings and staff: `ADMIN` only.
 - **First admin**: `/admin/setup` works only while no staff account exists, or seed with `ADMIN_EMAIL` /
   `ADMIN_PASSWORD`.
 - **Customers** (`src/server/auth/customer.ts`): optional website accounts (phone or email + password). Guest checkout
