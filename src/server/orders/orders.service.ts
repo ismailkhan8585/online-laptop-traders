@@ -3,12 +3,13 @@ import { Prisma } from "@/generated/prisma/client";
 import type { OrderStatus } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
 import { deliveryFeeFor } from "@/lib/settings";
-import { orderStatusLabels, paymentStatusLabels } from "@/lib/utils";
+import { formatPKR, orderStatusLabels } from "@/lib/utils";
 import { priceCoupon } from "../coupons/coupons.service";
 import { HttpError } from "../http-error";
 import { generateOrderNumber } from "../order-number";
 import { getSettings } from "../settings/settings.service";
 import type { CheckoutInput, ListOrdersQuery, UpdateOrderInput } from "./orders.schema";
+import { lockOrder } from "./payments.service";
 
 const { Decimal } = Prisma;
 
@@ -16,6 +17,7 @@ export const orderDetailInclude = {
   customer: true,
   createdBy: { select: { id: true, name: true, role: true } },
   events: { orderBy: { createdAt: "asc" } },
+  payments: { orderBy: { createdAt: "asc" } },
   items: {
     include: {
       product: {
@@ -37,6 +39,7 @@ export async function listOrders(q: ListOrdersQuery & { customerId?: string }) {
     ...(q.channel && { channel: q.channel }),
     ...(q.status && { status: q.status }),
     ...(q.customerId && { customerId: q.customerId }),
+    ...(q.payment === "DUE" && { paymentStatus: { in: ["UNPAID", "PARTIAL"] }, AND: { status: { notIn: ["CANCELLED", "RETURNED"] } } }),
     ...(q.search && {
       OR: [
         { orderNumber: { contains: q.search, mode: "insensitive" } },
@@ -206,22 +209,20 @@ export const ORDER_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
 };
 
 /**
- * Changes an order's status / payment status and moves its laptops accordingly:
+ * Changes an order's status and moves its laptops accordingly (payments: see payments.service.ts):
  * - CANCELLED: units go back IN_STOCK
- * - COMPLETED: units become SOLD; an unpaid cash-on-delivery order becomes PAID (unless a payment status is chosen)
- * - RETURNED: units become RETURNED (inspect, then put back in stock from Inventory); a paid order becomes REFUNDED
+ * - COMPLETED: units become SOLD; on a cash-on-delivery order the pending amount is recorded as received
+ * - RETURNED: units become RETURNED (inspect, then put back in stock from Inventory); an order with payments becomes REFUNDED
  */
 export async function updateOrder(id: string, input: Partial<UpdateOrderInput>, actor = "Staff") {
   return prisma.$transaction(async (tx) => {
+    await lockOrder(tx, id);
     const order = await tx.order.findUnique({ where: { id }, include: { items: { select: { inventoryUnitId: true } } } });
     if (!order) throw HttpError.notFound("Order not found");
 
     const data: Prisma.OrderUpdateInput = {};
     if (input.notes !== undefined) data.notes = input.notes;
     const events: { status?: OrderStatus; message: string; actor: string }[] = [];
-    // The admin form always sends the current payment status: only a different value counts as a choice.
-    const chosePayment = input.paymentStatus !== undefined && input.paymentStatus !== order.paymentStatus;
-    let paymentStatus = input.paymentStatus ?? order.paymentStatus;
 
     const courier = input.courier !== undefined ? input.courier : order.courier;
     const trackingNumber = input.trackingNumber !== undefined ? input.trackingNumber : order.trackingNumber;
@@ -246,16 +247,25 @@ export async function updateOrder(id: string, input: Partial<UpdateOrderInput>, 
         }
       } else if (input.status === "COMPLETED") {
         await tx.inventoryUnit.updateMany({ where: { id: { in: unitIds } }, data: { status: "SOLD" } });
-        if (!chosePayment && order.paymentMethod === "COD" && paymentStatus === "UNPAID") paymentStatus = "PAID";
+        const pending = order.total.minus(order.paidAmount);
+        if (order.paymentMethod === "COD" && (order.paymentStatus === "UNPAID" || order.paymentStatus === "PARTIAL")) {
+          data.paymentStatus = "PAID";
+          data.paidAmount = order.total;
+          if (pending.greaterThan(0)) {
+            data.payments = { create: { amount: pending, method: "COD", note: "Collected on delivery", receivedBy: actor } };
+            events.push({ message: `${formatPKR(pending.toString())} received on delivery. Paid in full`, actor });
+          }
+        }
       } else if (input.status === "RETURNED") {
         await tx.inventoryUnit.updateMany({ where: { id: { in: unitIds } }, data: { status: "RETURNED" } });
-        if (!chosePayment && paymentStatus === "PAID") paymentStatus = "REFUNDED";
+        if (order.paymentStatus === "PAID" || order.paymentStatus === "PARTIAL") {
+          data.paymentStatus = "REFUNDED";
+          events.push({ message: "Payment marked refunded", actor });
+        }
       }
       data.status = input.status;
       events.push({ status: input.status, message: `Order ${orderStatusLabels[input.status].toLowerCase()}`, actor });
     }
-    data.paymentStatus = paymentStatus;
-    if (paymentStatus !== order.paymentStatus) events.push({ message: `Payment marked ${paymentStatusLabels[paymentStatus].toLowerCase()}`, actor });
     if (events.length) data.events = { create: events };
 
     return tx.order.update({ where: { id }, data, include: orderDetailInclude });

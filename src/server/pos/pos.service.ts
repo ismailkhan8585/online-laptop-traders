@@ -1,9 +1,11 @@
 import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { formatPKR } from "@/lib/utils";
 import { HttpError } from "../http-error";
 import { generateOrderNumber } from "../order-number";
 import { orderDetailInclude } from "../orders/orders.service";
+import { statusForPaid } from "../orders/payments.service";
 import type { CreateSaleInput } from "./pos.schema";
 
 const { Decimal } = Prisma;
@@ -12,7 +14,7 @@ const { Decimal } = Prisma;
  * Records a counter sale in ONE transaction:
  * 1. verify every serial exists and is IN_STOCK
  * 2. upsert the customer by phone (optional)
- * 3. create a COMPLETED + PAID POS order with its items
+ * 3. create a COMPLETED POS order with its items, PAID or (with `paidNow`) PARTIAL
  * 4. mark the units SOLD (guarded against concurrent sales)
  */
 export async function createSale(input: CreateSaleInput, createdById?: string, actorName?: string) {
@@ -42,6 +44,12 @@ export async function createSale(input: CreateSaleInput, createdById?: string, a
     const discount = new Decimal(input.discount);
     if (discount.greaterThan(subtotal)) throw HttpError.badRequest("Discount cannot exceed the subtotal");
     const total = subtotal.minus(discount);
+    const paidAmount = input.paidNow === undefined ? total : new Decimal(input.paidNow);
+    if (paidAmount.greaterThan(total)) throw HttpError.badRequest("The amount paid now can't be more than the total.");
+    if (paidAmount.lessThan(total) && !input.customer) {
+      throw HttpError.badRequest("Enter the customer's name and phone, so you know who has to pay the pending amount.");
+    }
+    const pending = total.minus(paidAmount);
 
     // Mark SOLD first, conditioned on IN_STOCK, so two tills selling the same unit can't both succeed.
     const sold = await tx.inventoryUnit.updateMany({
@@ -64,14 +72,16 @@ export async function createSale(input: CreateSaleInput, createdById?: string, a
         channel: "POS",
         status: "COMPLETED",
         paymentMethod: input.paymentMethod,
-        paymentStatus: "PAID",
+        paymentStatus: statusForPaid(paidAmount, total),
+        paidAmount,
+        ...(paidAmount.greaterThan(0) && { payments: { create: { amount: paidAmount, method: input.paymentMethod, receivedBy: actorName } } }),
         subtotal,
         discount,
         total,
         notes: input.notes,
         customerId: customer?.id,
         createdById,
-        events: { create: { status: "COMPLETED", message: "Sold in the shop", actor: actorName } },
+        events: { create: { status: "COMPLETED", message: pending.greaterThan(0) ? `Sold in the shop. ${formatPKR(paidAmount.toString())} paid, ${formatPKR(pending.toString())} pending` : "Sold in the shop", actor: actorName } },
         items: {
           create: lines.map((l) => ({
             productId: l.unit.productId,

@@ -18,6 +18,8 @@ export const createSaleSchema = z
     discount: money.default(0),
     // COD makes no sense at a counter.
     paymentMethod: z.enum(PaymentMethod).exclude(["COD"]),
+    /** Part payment: what the customer pays now (the rest stays pending). Leave out when the full amount is paid. */
+    paidNow: money.refine((v) => v > 0, "Enter the amount paid now").optional(),
     customer: z
       .object({
         name: z.string().trim().min(2).max(100),

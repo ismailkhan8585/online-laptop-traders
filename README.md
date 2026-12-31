@@ -20,7 +20,9 @@ Next.js app. Prices are in PKR.
 
 **Admin panel** (`/admin`)
 
-- Dashboard, sales and profit reports, CSV downloads
+- Dashboard, reports from gross sales to net profit, CSV downloads
+- Shop expenses (rent, salaries, bills)
+- Part payments: record each payment and see the pending amount per order and customer
 - Products, categories, photos and stock tracked by serial number
 - Orders with courier details, status history and invoices
 - Customers, messages, reviews and coupons

@@ -7,7 +7,7 @@ import { PrintBar } from "@/components/print/PrintBar";
 import { buttonClass } from "@/components/ui/Button";
 import { fullAddress, type StoreSettings } from "@/lib/settings";
 import { siteName } from "@/lib/site";
-import { conditionLabels, formatDateTime, formatPKR, paymentMethodLabels, paymentStatusLabels } from "@/lib/utils";
+import { conditionLabels, formatDateTime, formatPKR, paymentMethodLabels, paymentStatusLabels, paymentSummary } from "@/lib/utils";
 import { getCustomer } from "@/server/auth/customer";
 import { rememberedOrders } from "@/server/auth/session";
 import { getStaff } from "@/server/auth/staff";
@@ -84,6 +84,12 @@ function totals(order: Order): [string, string][] {
   ];
 }
 
+/** Paid and pending lines, only when part of the money is still to come. */
+function partPayment(order: Order) {
+  const { paid, pending } = paymentSummary(order);
+  return paid > 0 && pending > 0 ? { paid: formatPKR(paid), pending: formatPKR(pending) } : null;
+}
+
 const warranty = (months?: number) => (months ? `${months} month${months === 1 ? "" : "s"} warranty` : null);
 
 function A4({ order, s }: { order: Order; s: StoreSettings }) {
@@ -93,6 +99,7 @@ function A4({ order, s }: { order: Order; s: StoreSettings }) {
     address: [order.shippingAddress ?? order.customer?.address, order.shippingCity ?? order.customer?.city].filter(Boolean).join(", "),
   };
   const stopped = order.status === "CANCELLED" || order.status === "RETURNED";
+  const part = partPayment(order);
   return (
     <article className="mx-auto max-w-[800px] rounded-2xl bg-white p-6 text-sm text-slate-700 shadow-card md:p-12 print:max-w-none print:rounded-none print:p-0 print:shadow-none">
       <style>{"@page { size: A4; margin: 15mm; }"}</style>
@@ -157,6 +164,18 @@ function A4({ order, s }: { order: Order; s: StoreSettings }) {
           <dt>Total</dt>
           <dd>{formatPKR(order.total.toString())}</dd>
         </div>
+        {part && (
+          <>
+            <div className="flex justify-between">
+              <dt>Paid</dt>
+              <dd className="font-medium">{part.paid}</dd>
+            </div>
+            <div className="flex justify-between border-t border-slate-300 pt-2 text-base font-bold text-brand-ink">
+              <dt>Balance to pay</dt>
+              <dd>{part.pending}</dd>
+            </div>
+          </>
+        )}
       </dl>
 
       <footer className="mt-10 border-t border-slate-200 pt-4 text-xs whitespace-pre-line text-slate-500">
@@ -179,6 +198,7 @@ function ShopLines({ s, className }: { s: StoreSettings; className?: string }) {
 }
 
 function Receipt({ order, s }: { order: Order; s: StoreSettings }) {
+  const part = partPayment(order);
   return (
     <article className="mx-auto w-[80mm] bg-white p-[4mm] font-mono text-[11px] leading-snug text-black shadow-card print:mx-0 print:shadow-none">
       <style>{"@page { size: 80mm auto; margin: 0; }"}</style>
@@ -224,6 +244,18 @@ function Receipt({ order, s }: { order: Order; s: StoreSettings }) {
           <span>{paymentMethodLabels[order.paymentMethod]}</span>
           <span>{paymentStatusLabels[order.paymentStatus]}</span>
         </p>
+        {part && (
+          <>
+            <p className="flex justify-between">
+              <span>Paid</span>
+              <span>{part.paid}</span>
+            </p>
+            <p className="flex justify-between text-[13px] font-bold">
+              <span>BALANCE TO PAY</span>
+              <span>{part.pending}</span>
+            </p>
+          </>
+        )}
       </div>
       <p className="mt-3 border-t border-dashed border-black pt-2 text-center whitespace-pre-line">{s.invoiceNote}</p>
       <p className="mt-1 text-center font-bold">Thank you!</p>

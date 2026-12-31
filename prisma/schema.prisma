@@ -62,6 +62,7 @@ enum PaymentMethod {
 
 enum PaymentStatus {
   UNPAID
+  PARTIAL
   PAID
   REFUNDED
 }
@@ -206,6 +207,8 @@ model Order {
   total           Decimal       @db.Decimal(12, 2)
   paymentMethod   PaymentMethod
   paymentStatus   PaymentStatus @default(UNPAID)
+  /// Sum of `payments`. Pending amount = total - paidAmount.
+  paidAmount      Decimal       @default(0) @db.Decimal(12, 2)
   deliveryFee     Decimal       @default(0) @db.Decimal(12, 2)
   notes           String?
   /// Delivery details for ONLINE orders (snapshot taken at checkout).
@@ -226,8 +229,9 @@ model Order {
   createdById String?
   createdBy   User?     @relation(fields: [createdById], references: [id], onDelete: SetNull)
 
-  items  OrderItem[]
-  events OrderEvent[]
+  items    OrderItem[]
+  events   OrderEvent[]
+  payments Payment[]
 
   @@index([channel, createdAt])
   @@index([status])
@@ -383,4 +387,47 @@ model RepairJob {
 
   @@index([status, createdAt])
   @@index([customerPhone])
+}
+
+enum ExpenseCategory {
+  RENT
+  SALARIES
+  UTILITIES
+  DELIVERY
+  MARKETING
+  SUPPLIES
+  MAINTENANCE
+  OTHER
+}
+
+/// Shop running costs. Net profit in Admin -> Reports = gross profit - expenses.
+/// The purchase price of laptops is NOT an expense: it is InventoryUnit.costPrice.
+model Expense {
+  id        String          @id @default(cuid())
+  /// Day the money was spent (calendar date in Pakistan).
+  date      DateTime        @db.Date
+  category  ExpenseCategory
+  amount    Decimal         @db.Decimal(12, 2)
+  note      String?
+  /// Name of the staff member who added it.
+  addedBy   String?
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@index([date])
+}
+
+/// Money received for an order. An order can be paid in parts.
+model Payment {
+  id         String        @id @default(cuid())
+  orderId    String
+  order      Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  amount     Decimal       @db.Decimal(12, 2)
+  method     PaymentMethod
+  note       String?
+  /// Name of the staff member who recorded it.
+  receivedBy String?
+  createdAt  DateTime      @default(now())
+
+  @@index([orderId])
 }

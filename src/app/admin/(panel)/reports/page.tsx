@@ -1,12 +1,12 @@
-import { Banknote, Clock, Download, ReceiptText, TrendingUp } from "lucide-react";
+import { AlertTriangle, Banknote, Download, ReceiptText, TrendingDown, TrendingUp, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { AdminHeader, Card, EmptyRow, FilterTabs, StatCard, Table } from "@/components/admin/ui";
+import { PeriodFilter } from "@/components/admin/PeriodFilter";
+import { AdminHeader, Card, EmptyRow, StatCard, Table } from "@/components/admin/ui";
 import { buttonClass } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { inputClass } from "@/components/ui/styles";
 import { cn, formatPKR, paymentMethodLabels } from "@/lib/utils";
 import { PERMISSIONS, requireStaffPage } from "@/server/auth/staff";
 import { EXPORTS, getReport, parseRange } from "@/server/stats/reports.service";
@@ -26,24 +26,11 @@ export default function ReportsPage({ searchParams }: PageProps<"/admin/reports"
 
 const exportLabels: Record<(typeof EXPORTS)[number], { name: string; dated: boolean }> = {
   orders: { name: "Orders", dated: true },
+  expenses: { name: "Expenses", dated: true },
   products: { name: "Products", dated: false },
   inventory: { name: "Inventory", dated: false },
   customers: { name: "Customers", dated: false },
 };
-
-/** Handy periods, as YYYY-MM-DD in Pakistan time. */
-function presets() {
-  const { to: today } = parseRange({});
-  const [y, m] = today.split("-").map(Number);
-  const iso = (d: Date) => d.toISOString().slice(0, 10);
-  return [
-    { label: "Today", from: today, to: today },
-    { label: "Last 7 days", from: iso(new Date(Date.parse(today) - 6 * 86_400_000)), to: today },
-    { label: "This month", from: `${today.slice(0, 7)}-01`, to: today },
-    { label: "Last month", from: iso(new Date(Date.UTC(y, m - 2, 1))), to: iso(new Date(Date.UTC(y, m - 1, 0))) },
-    { label: "This year", from: `${y}-01-01`, to: today },
-  ];
-}
 
 async function Report({ searchParams }: { searchParams: PageProps<"/admin/reports">["searchParams"] }) {
   const sp = await searchParams;
@@ -55,83 +42,95 @@ async function Report({ searchParams }: { searchParams: PageProps<"/admin/report
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-x-6">
-        <FilterTabs items={presets().map((p) => ({ label: p.label, href: `/admin/reports?from=${p.from}&to=${p.to}`, active: p.from === range.from && p.to === range.to }))} />
-        <form action="/admin/reports" className="flex flex-wrap items-center gap-2">
-          <input type="date" name="from" aria-label="From" defaultValue={range.from} key={`f${range.from}`} className={cn(inputClass, "h-9 w-40! bg-white")} />
-          <span className="text-sm text-slate-500">to</span>
-          <input type="date" name="to" aria-label="To" defaultValue={range.to} key={`t${range.to}`} className={cn(inputClass, "h-9 w-40! bg-white")} />
-          <button type="submit" className={buttonClass({ variant: "outline", size: "sm" })}>
-            Show
-          </button>
-        </form>
-      </div>
+      <PeriodFilter path="/admin/reports" range={range} />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <StatCard label="Sales" value={formatPKR(r.revenue)} hint={`${r.orders} order${r.orders === 1 ? "" : "s"}, ${r.units} item${r.units === 1 ? "" : "s"}`} icon={Banknote} />
+        <StatCard label="Gross Sales" value={formatPKR(r.grossSales)} hint={`${r.orders} order${r.orders === 1 ? "" : "s"}, before discounts`} icon={Banknote} />
+        <StatCard label="Net Sales" value={formatPKR(r.netSales)} hint="After discounts" icon={ReceiptText} tone="violet" />
         <StatCard
-          label="Gross profit"
-          value={formatPKR(r.grossProfit)}
-          hint={r.unitsWithoutCost > 0 ? `${r.unitsWithoutCost} item${r.unitsWithoutCost === 1 ? " has" : "s have"} no cost price, so real profit is lower` : `After ${formatPKR(r.cost)} purchase cost`}
-          icon={TrendingUp}
+          label="Expenses"
+          value={formatPKR(r.expenses)}
+          hint={
+            <Link href={`/admin/expenses?${query}`} className="font-semibold text-brand-blue hover:underline">
+              {r.expenses > 0 ? "See all expenses →" : "Add your expenses →"}
+            </Link>
+          }
+          icon={Wallet}
+          tone="orange"
+        />
+        <StatCard
+          label="Net Profit"
+          value={<span className={r.netProfit < 0 ? "text-red-600" : "text-green-700"}>{signed(r.netProfit)}</span>}
+          hint={r.netProfit < 0 ? "Loss in this period" : "What you keep after all costs"}
+          icon={r.netProfit < 0 ? TrendingDown : TrendingUp}
           tone="green"
         />
-        <StatCard label="Average order" value={formatPKR(r.averageOrder)} hint="Sales divided by orders" icon={ReceiptText} tone="violet" />
-        <StatCard label="Not paid yet" value={formatPKR(r.unpaid)} hint="Orders still waiting for payment" icon={Clock} tone="orange" />
       </div>
 
+      {r.unitsWithoutCost > 0 && (
+        <p className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span>
+            {r.unitsWithoutCost} sold item{r.unitsWithoutCost === 1 ? " has" : "s have"} no purchase cost saved, so your real profit is lower than shown here.
+          </span>
+        </p>
+      )}
+
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <Card title="Best sellers" bodyClassName="p-0">
-          <Table>
-            <thead>
-              <tr>
-                <th>Product</th>
-                <th className="text-right!">Sold</th>
-                <th className="text-right!">Sales</th>
-                <th className="text-right!">Profit</th>
-              </tr>
-            </thead>
-            <tbody>
-              {r.topProducts.length === 0 && <EmptyRow colSpan={4}>No sales in this period.</EmptyRow>}
-              {r.topProducts.map((p) => (
-                <tr key={p.id}>
-                  <td data-label="Product">
-                    <Link href={`/admin/products/${p.id}`} className="line-clamp-1 font-medium hover:text-brand-blue">
-                      {p.name}
-                    </Link>
-                  </td>
-                  <td data-label="Sold" className="text-right">{p.units}</td>
-                  <td data-label="Sales" className="text-right font-semibold whitespace-nowrap">{formatPKR(p.revenue)}</td>
-                  <td data-label="Profit" className={cn("text-right whitespace-nowrap", p.profit < 0 ? "text-red-600" : "text-green-700")}>{formatPKR(p.profit)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        </Card>
-        <Card title="Summary">
+        <ProfitStatement r={r} />
+        <Card title="Orders">
           <dl className="space-y-2.5 text-sm">
             {(
               [
-                [`In store (${r.channel.POS.orders})`, r.channel.POS.total],
-                [`Online (${r.channel.ONLINE.orders})`, r.channel.ONLINE.total],
-                ["Discounts given", r.discounts],
-                ["Delivery charges", r.delivery],
-              ] as [string, number][]
+                [`In store (${r.channel.POS.orders})`, formatPKR(r.channel.POS.total)],
+                [`Online (${r.channel.ONLINE.orders})`, formatPKR(r.channel.ONLINE.total)],
+                ["Items sold", String(r.units)],
+                ["Average order", formatPKR(Math.round(r.averageOrder))],
+                ["Pending payments", formatPKR(r.unpaid)],
+                ["Cancelled / returned", `${r.cancelled} / ${r.returned}`],
+              ] as [string, string][]
             ).map(([k, v]) => (
-              <div key={k} className="flex justify-between">
+              <div key={k} className="flex justify-between gap-3">
                 <dt className="text-slate-500">{k}</dt>
-                <dd className="font-semibold">{formatPKR(v)}</dd>
+                <dd className="font-semibold whitespace-nowrap">{v}</dd>
               </div>
             ))}
-            <div className="flex justify-between border-t border-slate-100 pt-2.5">
-              <dt className="text-slate-500">Cancelled / returned orders</dt>
-              <dd className="font-semibold">
-                {r.cancelled} / {r.returned}
-              </dd>
-            </div>
           </dl>
+          {r.unpaid > 0 && <p className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-500">Sales and profit include money that customers still have to pay.{" "}
+              <Link href="/admin/orders?payment=DUE" className="font-semibold text-brand-blue hover:underline">
+                See who has to pay →
+              </Link>
+            </p>}
         </Card>
       </div>
+
+      <Card title="Best sellers" bodyClassName="p-0">
+        <Table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th className="text-right!">Sold</th>
+              <th className="text-right!">Sales</th>
+              <th className="text-right!">Profit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {r.topProducts.length === 0 && <EmptyRow colSpan={4}>No sales in this period.</EmptyRow>}
+            {r.topProducts.map((p) => (
+              <tr key={p.id}>
+                <td data-label="Product">
+                  <Link href={`/admin/products/${p.id}`} className="line-clamp-1 font-medium hover:text-brand-blue">
+                    {p.name}
+                  </Link>
+                </td>
+                <td data-label="Sold" className="text-right">{p.units}</td>
+                <td data-label="Sales" className="text-right font-semibold whitespace-nowrap">{formatPKR(p.revenue)}</td>
+                <td data-label="Profit" className={cn("text-right whitespace-nowrap", p.profit < 0 ? "text-red-600" : "text-green-700")}>{formatPKR(p.profit)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </Card>
 
       <div className="grid items-start gap-6 lg:grid-cols-3">
         <Bars title="Brands" rows={r.brands.slice(0, 8).map((b) => ({ name: b.name, total: b.total }))} />
@@ -150,8 +149,63 @@ async function Report({ searchParams }: { searchParams: PageProps<"/admin/report
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-xs text-slate-500">Orders use the period above. Products, inventory and customers include everything.</p>
+        <p className="mt-3 text-xs text-slate-500">Orders and expenses use the period above. Products, inventory and customers include everything.</p>
       </Card>
+    </div>
+  );
+}
+
+const signed = (n: number) => (n < 0 ? `- ${formatPKR(-n)}` : formatPKR(n));
+
+/** Gross sales down to net profit, one step per line, each with a short explanation. */
+function ProfitStatement({ r }: { r: Awaited<ReturnType<typeof getReport>> }) {
+  const loss = r.netProfit < 0;
+  return (
+    <Card title="How your profit is worked out" bodyClassName="p-0">
+      <dl>
+        <Line label="Gross Sales" note={r.delivery > 0 ? `Everything you sold, with ${formatPKR(r.delivery)} delivery charges` : "Everything you sold, before discounts"} value={formatPKR(r.grossSales)} strong />
+        <Line label="Discounts" note="Coupons and price cuts given to customers" value={formatPKR(r.discounts)} minus />
+        <Line label="Net Sales" note="What customers pay you" value={formatPKR(r.netSales)} strong total />
+        <Line label="Cost of items sold" note="What you paid to buy them" value={formatPKR(r.cost)} minus />
+        <Line label="Gross Profit" note="Profit before shop expenses" value={signed(r.grossProfit)} strong total />
+        <Line label="Expenses" note={r.expenseList.length === 0 ? "Rent, salaries, bills. None added for this period" : "Rent, salaries, bills and other shop costs"} value={formatPKR(r.expenses)} minus />
+        {r.expenseList.map((e) => (
+          <div key={e.name} className="flex justify-between gap-4 px-5 pb-2 pl-11 text-[13px] text-slate-500">
+            <dt>{e.name}</dt>
+            <dd className="whitespace-nowrap">{formatPKR(e.total)}</dd>
+          </div>
+        ))}
+        <div className={cn("mt-1 flex items-center justify-between gap-4 rounded-b-2xl px-5 py-4", loss ? "bg-red-50 text-red-700" : "bg-green-50 text-green-800")}>
+          <dt>
+            <span className="block text-base font-extrabold">Net Profit</span>
+            <span className="block text-[13px]">{loss ? "You spent more than you earned" : "What you keep after all costs"}</span>
+          </dt>
+          <dd className="text-xl font-extrabold whitespace-nowrap sm:text-2xl">{signed(r.netProfit)}</dd>
+        </div>
+      </dl>
+    </Card>
+  );
+}
+
+function Line({ label, note, value, strong, minus, total }: { label: string; note: string; value: string; strong?: boolean; minus?: boolean; total?: boolean }) {
+  return (
+    <div className={cn("flex items-center justify-between gap-4 px-5 py-3", total && "border-y border-slate-100 bg-slate-50/80")}>
+      <dt className="flex min-w-0 gap-2">
+        <span aria-hidden="true" className="w-4 shrink-0 text-center font-bold text-slate-400">
+          {minus ? "−" : total ? "=" : ""}
+        </span>
+        <span>
+          <span className={cn("block text-sm", strong ? "font-bold text-brand-ink" : "font-medium text-slate-700")}>
+            {minus && <span className="sr-only">Minus </span>}
+            {label}
+          </span>
+          <span className="block text-[13px] text-slate-500">{note}</span>
+        </span>
+      </dt>
+      <dd className={cn("whitespace-nowrap", strong ? "text-base font-bold text-brand-ink" : "text-sm font-semibold text-slate-600")}>
+        {minus && <span aria-hidden="true">− </span>}
+        {value}
+      </dd>
     </div>
   );
 }

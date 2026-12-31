@@ -12,6 +12,7 @@ import {
   orderStatusTone,
   paymentMethodLabels,
   paymentStatusLabels,
+  paymentSummary,
 } from "@/lib/utils";
 import { getSettings } from "@/server/settings/settings.service";
 import type { Order, OrderStatus } from "@/types";
@@ -38,6 +39,7 @@ export async function OrderView({ order, invoiceHref, canCancel = false }: { ord
     } else grouped.set(item.productId, { item, qty: 1, total: Number(item.unitPrice) });
   }
   const bankRows = transferRows(await getSettings());
+  const { paid, pending } = paymentSummary(order);
 
   return (
     <div className="space-y-6">
@@ -156,6 +158,18 @@ export async function OrderView({ order, invoiceHref, canCancel = false }: { ord
               <dt className="font-bold text-brand-ink">Total</dt>
               <dd className="text-lg font-extrabold text-brand-ink">{formatPKR(order.total)}</dd>
             </div>
+            {paid > 0 && pending > 0 && (
+              <>
+                <div className="flex justify-between font-semibold text-green-700">
+                  <dt>Paid</dt>
+                  <dd>{formatPKR(paid)}</dd>
+                </div>
+                <div className="flex justify-between rounded-xl bg-orange-50 px-3 py-2.5 text-base font-bold text-orange-800">
+                  <dt>Still to pay</dt>
+                  <dd>{formatPKR(pending)}</dd>
+                </div>
+              </>
+            )}
           </dl>
         </section>
 
@@ -185,7 +199,25 @@ export async function OrderView({ order, invoiceHref, canCancel = false }: { ord
             <p className="mt-3 text-sm text-slate-700">
               {paymentMethodLabels[order.paymentMethod]} · <strong>{paymentStatusLabels[order.paymentStatus]}</strong>
             </p>
-            {order.paymentMethod === "BANK_TRANSFER" && order.paymentStatus === "UNPAID" && !stopped && (
+            {(order.payments?.length ?? 0) > 0 && (
+              <ul className="mt-3 divide-y divide-border border-y border-border text-sm">
+                {order.payments?.map((p) => (
+                  <li key={p.id} className="flex justify-between gap-3 py-2">
+                    <span className="text-slate-500">
+                      {formatDateTime(p.createdAt)}
+                      <span className="block text-xs">{paymentMethodLabels[p.method]}</span>
+                    </span>
+                    <span className="font-semibold whitespace-nowrap text-green-700">{formatPKR(p.amount)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {order.paymentMethod === "COD" && paid > 0 && pending > 0 && (
+              <p className="mt-3 text-sm text-slate-700">
+                Please pay the remaining <strong>{formatPKR(pending)}</strong> when you receive your order.
+              </p>
+            )}
+            {order.paymentMethod === "BANK_TRANSFER" && pending > 0 && (
               <div className="mt-3 rounded-2xl bg-brand-surface p-3 text-sm text-slate-700">
                 {bankRows.length > 0 ? (
                   <dl className="space-y-1">

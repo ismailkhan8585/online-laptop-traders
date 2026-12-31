@@ -31,7 +31,7 @@ cookie (401 without, 403 for a role that is not allowed); see [AUTH-PLAN.md](../
 | GET | `/api/products/lookup?ids=a,b` | Current price / stock for cart and wishlist items |
 | GET | `/api/products/suggest?q=` | Up to 6 matches for the search box |
 | GET | `/api/pos/units?q=` or `?phone=` | POS: in-stock units by name / serial, or a customer's name by phone |
-| GET | `/api/admin/export/:kind?from=&to=` | CSV download: `orders`, `products`, `customers`, `inventory` (admin, manager) |
+| GET | `/api/admin/export/:kind?from=&to=` | CSV download: `orders`, `products`, `customers`, `inventory`, `expenses` (admin, manager) |
 | POST | `/api/admin/upload` | Multipart `productId` + `files`: store product photos (max 4 MB each) |
 | GET | `/media/:id` | Serves an uploaded image |
 
@@ -53,6 +53,9 @@ is `CASH`, `CARD` or `BANK_TRANSFER`. In **one database transaction** it checks 
 marks the units `SOLD` (guarded against two tills selling the same unit), upserts the customer by phone, and creates a
 `COMPLETED` + `PAID` POS order. Returns `201` with the full order.
 
+Part payment: add `"paidNow": 50000` (less than the total, `customer` required). The order becomes `PARTIAL` and the rest
+stays pending.
+
 ## Data model
 
 - **Product** = a laptop model shown on the website. **InventoryUnit** = one row per physical laptop (unique serial).
@@ -60,13 +63,15 @@ marks the units `SOLD` (guarded against two tills selling the same unit), upsert
 - **ProductImage.storageKey**: `media/<id>` for photos uploaded in the admin (bytes in the `StoredFile` table, served
   by `/media/<id>`), a site path such as `/products/x.webp`, a full URL, or a key under `NEXT_PUBLIC_IMAGE_BASE_URL`.
 - **Order** covers both website (`ONLINE`) and counter (`POS`) sales. Checkout reserves specific units (`RESERVED`);
-  in Admin → Orders, *Cancelled* puts them back in stock, *Delivered* marks them sold (and a cash-on-delivery order
-  paid), *Returned* marks them returned (restock them from Inventory).
+  in Admin → Orders, *Cancelled* puts them back in stock, *Delivered* marks them sold (and records the
+  pending amount of a cash-on-delivery order as received), *Returned* marks them returned (restock them from Inventory).
 - **StoreSettings** (one row): contact details, delivery fee, payment accounts, announcement. Edited in Admin → Settings;
   `src/lib/site.ts` only holds the defaults used until then.
 - **Coupon**: checked again inside the checkout transaction. Cancelling an order gives the use back.
 - **Review**: one per customer and product, shown after approval in Admin → Reviews.
 - **RepairJob**: not used by the app any more. The table is kept so no database change is needed.
+- **Payment**: money received for an order; an order can have several. `Order.paidAmount` is their sum and `paymentStatus`
+  (`UNPAID`, `PARTIAL`, `PAID`, `REFUNDED`) follows from it. Always change them through `payments.service.ts`.
 - **OrderEvent**: the history shown on each order in the admin panel.
 - Items without a serial number (RAM, bags, chargers): use "Or generate codes" when adding stock.
 

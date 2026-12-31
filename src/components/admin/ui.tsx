@@ -22,7 +22,7 @@ export function Card({ title, actions, children, className, bodyClassName = "p-5
     <section className={cn("rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.04)]", className)}>
       {(title || actions) && (
         <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
-          {title && <h2 className="font-bold text-brand-ink">{title}</h2>}
+          {title && <h2 className="font-bold tracking-normal! text-brand-ink">{title}</h2>}
           {actions}
         </div>
       )}

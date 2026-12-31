@@ -10,7 +10,7 @@ export type InventoryStatus = "IN_STOCK" | "RESERVED" | "SOLD" | "RETURNED";
 export type OrderChannel = "ONLINE" | "POS";
 export type OrderStatus = "PENDING" | "CONFIRMED" | "SHIPPED" | "COMPLETED" | "CANCELLED" | "RETURNED";
 export type PaymentMethod = "CASH" | "CARD" | "BANK_TRANSFER" | "COD";
-export type PaymentStatus = "UNPAID" | "PAID" | "REFUNDED";
+export type PaymentStatus = "UNPAID" | "PARTIAL" | "PAID" | "REFUNDED";
 
 export interface Paginated<T> {
   data: T[];
@@ -109,6 +109,13 @@ export interface OrderEvent {
   createdAt: ISODate;
 }
 
+export interface Payment {
+  id: string;
+  amount: Decimal;
+  method: PaymentMethod;
+  createdAt: ISODate;
+}
+
 export interface Order {
   id: string;
   orderNumber: string;
@@ -119,6 +126,8 @@ export interface Order {
   total: Decimal;
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
+  paidAmount: Decimal;
+  payments?: Payment[];
   couponCode: string | null;
   courier: string | null;
   trackingNumber: string | null;
@@ -156,6 +165,8 @@ export interface CreateSaleInput {
   items: { serialNumber: string; unitPrice?: number }[];
   discount: number;
   paymentMethod: Exclude<PaymentMethod, "COD">;
+  /** Part payment: what the customer pays now. Leave out when the full amount is paid. */
+  paidNow?: number;
   customer?: { name: string; phone: string };
   notes?: string;
 }

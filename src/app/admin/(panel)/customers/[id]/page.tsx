@@ -1,4 +1,4 @@
-import { ArrowLeft, Mail, MapPin, Phone, ReceiptText, ShoppingBag } from "lucide-react";
+import { ArrowLeft, Clock, Mail, MapPin, Phone, ReceiptText, ShoppingBag } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,7 +8,7 @@ import { ResetPasswordForm } from "@/components/admin/ResetPasswordForm";
 import { AdminHeader, Card, EmptyRow, StatCard, Table } from "@/components/admin/ui";
 import { Badge } from "@/components/ui/Badge";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { formatDate, formatDateTime, formatPKR, orderStatusLabels, orderStatusTone } from "@/lib/utils";
+import { formatDate, formatDateTime, formatPKR, orderStatusLabels, orderStatusTone, paymentSummary } from "@/lib/utils";
 import { PERMISSIONS, can, requireStaffPage } from "@/server/auth/staff";
 import { getCustomerDetail } from "@/server/customers/customers.service";
 import { HttpError } from "@/server/http-error";
@@ -33,6 +33,7 @@ async function Customer({ params }: { params: PageProps<"/admin/customers/[id]">
   });
   const counted = c.orders.filter((o) => o.status !== "CANCELLED" && o.status !== "RETURNED");
   const spent = counted.reduce((s, o) => s + Number(o.total), 0);
+  const pending = c.orders.reduce((s, o) => s + paymentSummary(o).pending, 0);
 
   return (
     <>
@@ -56,11 +57,12 @@ async function Customer({ params }: { params: PageProps<"/admin/customers/[id]">
                 <th>Items</th>
                 <th>Status</th>
                 <th className="text-right!">Total</th>
+                <th className="text-right!">Pending</th>
                 <th>Date</th>
               </tr>
             </thead>
             <tbody>
-              {c.orders.length === 0 && <EmptyRow colSpan={6}>No orders yet.</EmptyRow>}
+              {c.orders.length === 0 && <EmptyRow colSpan={7}>No orders yet.</EmptyRow>}
               {c.orders.map((o) => (
                 <tr key={o.id}>
                   <td data-label="Order">
@@ -74,6 +76,9 @@ async function Customer({ params }: { params: PageProps<"/admin/customers/[id]">
                     <Badge tone={orderStatusTone[o.status]}>{orderStatusLabels[o.status]}</Badge>
                   </td>
                   <td data-label="Total" className="text-right font-semibold">{formatPKR(o.total.toString())}</td>
+                  <td data-label="Pending" className="text-right font-semibold whitespace-nowrap text-orange-700">
+                    {paymentSummary(o).pending > 0 ? formatPKR(paymentSummary(o).pending) : <span className="font-normal text-slate-400">None</span>}
+                  </td>
                   <td data-label="Date" className="whitespace-nowrap text-slate-500">{formatDateTime(o.createdAt)}</td>
                 </tr>
               ))}
@@ -82,7 +87,8 @@ async function Customer({ params }: { params: PageProps<"/admin/customers/[id]">
         </Card>
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-4 xl:grid-cols-1">
-            <StatCard label="Total spent" value={formatPKR(spent)} icon={ShoppingBag} tone="green" />
+            <StatCard label="Total bought" value={formatPKR(spent)} icon={ShoppingBag} tone="green" />
+            <StatCard label="Pending payment" value={formatPKR(pending)} hint={pending > 0 ? "Still to pay" : "Nothing to pay"} icon={Clock} tone="orange" />
             <StatCard label="Orders" value={c.orders.length} hint={`${counted.length} not cancelled or returned`} icon={ReceiptText} />
           </div>
           <Card title="Contact">

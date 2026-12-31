@@ -18,6 +18,7 @@ import {
   TicketPercent,
   Users,
   X,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -39,6 +40,7 @@ const links: { href: string; label: string; icon: LucideIcon; perm: Permission; 
   { href: "/admin/messages", label: "Messages", icon: Mail, perm: "catalog", badge: "messages" },
   { href: "/admin/reviews", label: "Reviews", icon: Star, perm: "catalog", badge: "reviews" },
   { href: "/admin/coupons", label: "Coupons", icon: TicketPercent, perm: "catalog" },
+  { href: "/admin/expenses", label: "Expenses", icon: Wallet, perm: "catalog" },
   { href: "/admin/reports", label: "Reports", icon: BarChart3, perm: "catalog" },
   { href: "/admin/staff", label: "Staff", icon: ShieldCheck, perm: "staff" },
   { href: "/admin/settings", label: "Settings", icon: Settings, perm: "sales" },

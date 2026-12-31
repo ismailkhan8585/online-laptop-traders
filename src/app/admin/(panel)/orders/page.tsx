@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/Badge";
 import { buttonClass } from "@/components/ui/Button";
 import { Pagination } from "@/components/ui/Pagination";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { formatDateTime, formatPKR, orderStatusLabels, orderStatusTone, paymentStatusLabels } from "@/lib/utils";
+import { formatDateTime, formatPKR, orderStatusLabels, orderStatusTone, paymentStatusLabels, paymentStatusTone, paymentSummary } from "@/lib/utils";
 import { PERMISSIONS, requireStaffPage } from "@/server/auth/staff";
 import { listOrdersQuery } from "@/server/orders/orders.schema";
 import { listOrders } from "@/server/orders/orders.service";
@@ -47,7 +47,7 @@ async function OrdersList({ searchParams }: { searchParams: PageProps<"/admin/or
 
   const href = (patch: Record<string, string | number | undefined>) => {
     const params = new URLSearchParams();
-    const merged = { channel: q.channel, status: q.status, search: q.search, page: undefined as number | undefined, ...patch };
+    const merged = { channel: q.channel, status: q.status, payment: q.payment, search: q.search, page: undefined as number | undefined, ...patch };
     for (const [k, v] of Object.entries(merged)) if (v !== undefined && String(v) !== "") params.set(k, String(v));
     const s = params.toString();
     return s ? `/admin/orders?${s}` : "/admin/orders";
@@ -57,7 +57,8 @@ async function OrdersList({ searchParams }: { searchParams: PageProps<"/admin/or
     <>
       <FilterTabs
         items={[
-          { label: "All", href: href({ status: undefined }), active: !q.status },
+          { label: "All", href: href({ status: undefined, payment: undefined }), active: !q.status && !q.payment },
+          { label: "Payment pending", href: href({ payment: q.payment ? undefined : "DUE" }), active: q.payment === "DUE" },
           ...STATUSES.map((s) => ({ label: orderStatusLabels[s], href: href({ status: s }), active: q.status === s })),
         ]}
       />
@@ -110,9 +111,8 @@ async function OrdersList({ searchParams }: { searchParams: PageProps<"/admin/or
                     <Badge tone={orderStatusTone[o.status]}>{orderStatusLabels[o.status]}</Badge>
                   </td>
                   <td data-label="Payment">
-                    <Badge tone={o.paymentStatus === "PAID" ? "green" : o.paymentStatus === "REFUNDED" ? "neutral" : "orange"}>
-                      {paymentStatusLabels[o.paymentStatus]}
-                    </Badge>
+                    <Badge tone={paymentStatusTone[o.paymentStatus]}>{paymentStatusLabels[o.paymentStatus]}</Badge>
+                    {paymentSummary(o).pending > 0 && <div className="mt-1 text-xs font-semibold whitespace-nowrap text-orange-700">{formatPKR(paymentSummary(o).pending)} pending</div>}
                   </td>
                   <td data-label="Total" className="text-right font-semibold">{formatPKR(o.total.toString())}</td>
                   <td data-label="Date" className="whitespace-nowrap text-slate-500">{formatDateTime(o.createdAt)}</td>

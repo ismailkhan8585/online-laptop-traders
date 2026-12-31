@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { OrderUpdateForm } from "@/components/admin/OrderUpdateForm";
+import { AddPaymentForm, RefundButton, RemovePayment } from "@/components/admin/PaymentForms";
 import { AdminHeader, Card } from "@/components/admin/ui";
 import { Badge } from "@/components/ui/Badge";
 import { buttonClass } from "@/components/ui/Button";
@@ -20,8 +21,10 @@ import {
   orderStatusTone,
   paymentMethodLabels,
   paymentStatusLabels,
+  paymentStatusTone,
+  paymentSummary,
 } from "@/lib/utils";
-import { PERMISSIONS, requireStaffPage } from "@/server/auth/staff";
+import { PERMISSIONS, can, requireStaffPage } from "@/server/auth/staff";
 import { HttpError } from "@/server/http-error";
 import { ORDER_TRANSITIONS, getOrderByNumber } from "@/server/orders/orders.service";
 
@@ -39,7 +42,7 @@ export default function OrderDetailPage({ params }: PageProps<"/admin/orders/[or
 
 async function OrderDetail({ params }: { params: PageProps<"/admin/orders/[orderNumber]">["params"] }) {
   const { orderNumber } = await params;
-  await requireStaffPage(PERMISSIONS.sales);
+  const user = await requireStaffPage(PERMISSIONS.sales);
   await connection();
   const order = await getOrderByNumber(decodeURIComponent(orderNumber)).catch((err) => {
     if (err instanceof HttpError && err.statusCode === 404) notFound();
@@ -51,8 +54,10 @@ async function OrderDetail({ params }: { params: PageProps<"/admin/orders/[order
   const email = order.shippingEmail ?? order.customer?.email;
   const address = [order.shippingAddress ?? order.customer?.address, order.shippingCity ?? order.customer?.city].filter(Boolean).join(", ");
 
+  const { paid, pending } = paymentSummary(order);
   const customerMessage =
     `Hi ${name ?? ""}, your order ${order.orderNumber} is ${orderStatusLabels[order.status].toLowerCase()}. Total: ${formatPKR(order.total.toString())}.` +
+    (paid > 0 && pending > 0 ? ` Paid: ${formatPKR(paid)}. Pending: ${formatPKR(pending)}.` : "") +
     (order.trackingNumber ? ` ${order.courier ?? "Courier"} tracking number: ${order.trackingNumber}.` : "");
 
   return (
@@ -68,7 +73,7 @@ async function OrderDetail({ params }: { params: PageProps<"/admin/orders/[order
         actions={
           <div className="flex items-center gap-2">
             <Badge tone={orderStatusTone[order.status]}>{orderStatusLabels[order.status]}</Badge>
-            <Badge tone={order.paymentStatus === "PAID" ? "green" : order.paymentStatus === "REFUNDED" ? "neutral" : "orange"}>
+            <Badge tone={paymentStatusTone[order.paymentStatus]}>
               {paymentStatusLabels[order.paymentStatus]}
             </Badge>
             <a href={`/invoice/${order.orderNumber}`} target="_blank" rel="noopener" className={buttonClass({ variant: "outline", size: "sm" })}>
@@ -145,11 +150,12 @@ async function OrderDetail({ params }: { params: PageProps<"/admin/orders/[order
         </div>
 
         <div className="space-y-6">
+          <Payments order={order} paid={paid} pending={pending} canCorrect={can(user, "catalog")} />
           <Card title="Update order">
             <OrderUpdateForm
               id={order.id}
               status={order.status}
-              paymentStatus={order.paymentStatus}
+              codPending={order.paymentMethod === "COD" && pending > 0 ? formatPKR(pending) : null}
               notes={order.notes}
               allowed={ORDER_TRANSITIONS[order.status]}
               courier={order.courier}
@@ -209,6 +215,60 @@ async function OrderDetail({ params }: { params: PageProps<"/admin/orders/[order
         </div>
       </div>
     </>
+  );
+}
+
+/** Total, paid and pending, every payment so far, and the form to add the next one. */
+function Payments({ order, paid, pending, canCorrect }: { order: Awaited<ReturnType<typeof getOrderByNumber>>; paid: number; pending: number; canCorrect: boolean }) {
+  const total = Number(order.total);
+  const refunded = order.paymentStatus === "REFUNDED";
+  const toReturn = !refunded && paid > 0 && (order.status === "CANCELLED" || order.status === "RETURNED");
+  return (
+    <Card title="Payments">
+      <dl className="grid grid-cols-3 gap-2 text-center">
+        {[
+          { label: "Total", value: total, className: "bg-slate-50 text-brand-ink" },
+          { label: refunded ? "Given back" : "Paid", value: paid, className: "bg-green-50 text-green-700" },
+          { label: "Pending", value: pending, className: pending > 0 ? "bg-orange-50 text-orange-700" : "bg-slate-50 text-slate-500" },
+        ].map((f) => (
+          <div key={f.label} className={`rounded-xl px-1 py-3 ${f.className}`}>
+            <dt className="text-xs font-medium">{f.label}</dt>
+            <dd className="mt-0.5 text-[13px] font-extrabold sm:text-sm">{formatPKR(f.value)}</dd>
+          </div>
+        ))}
+      </dl>
+      {!refunded && total > 0 && (
+        <div aria-hidden="true" className="mt-3 h-2 overflow-hidden rounded-full bg-orange-100">
+          <div className="h-full rounded-full bg-green-600" style={{ width: `${Math.min(100, (paid / total) * 100)}%` }} />
+        </div>
+      )}
+      {order.payments.length > 0 && (
+        <ul className="mt-4 divide-y divide-slate-100 border-y border-slate-100 text-sm">
+          {order.payments.map((p) => (
+            <li key={p.id} className="flex items-center gap-2 py-2.5">
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold text-brand-ink">
+                  {formatPKR(p.amount.toString())} <span className="font-normal text-slate-500">· {paymentMethodLabels[p.method]}</span>
+                </p>
+                <p className="text-xs break-words text-slate-500">{[formatDateTime(p.createdAt), p.note, p.receivedBy && `by ${p.receivedBy}`].filter(Boolean).join(" · ")}</p>
+              </div>
+              {canCorrect && !refunded && <RemovePayment id={p.id} amount={formatPKR(p.amount.toString())} />}
+            </li>
+          ))}
+        </ul>
+      )}
+      {pending > 0 && (
+        <div className="mt-4">
+          <AddPaymentForm orderId={order.id} pending={pending} method={order.paymentMethod === "BANK_TRANSFER" ? "BANK_TRANSFER" : "CASH"} />
+        </div>
+      )}
+      {toReturn && (
+        <div className="mt-4 space-y-3">
+          <p className="rounded-xl bg-amber-50 p-3 text-[13px] text-amber-900">This order is closed, but the customer already paid {formatPKR(paid)}. Give the money back, then mark it here.</p>
+          {canCorrect && <RefundButton orderId={order.id} amount={formatPKR(paid)} />}
+        </div>
+      )}
+    </Card>
   );
 }
 

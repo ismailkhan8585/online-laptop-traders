@@ -78,7 +78,17 @@ export const paymentMethodLabels: Record<PaymentMethod, string> = {
   COD: "Cash on delivery",
 };
 
-export const paymentStatusLabels: Record<PaymentStatus, string> = { UNPAID: "Unpaid", PAID: "Paid", REFUNDED: "Refunded" };
+export const paymentStatusLabels: Record<PaymentStatus, string> = { UNPAID: "Unpaid", PARTIAL: "Part paid", PAID: "Paid", REFUNDED: "Refunded" };
+
+export const paymentStatusTone: Record<PaymentStatus, "neutral" | "blue" | "orange" | "green"> = { UNPAID: "orange", PARTIAL: "blue", PAID: "green", REFUNDED: "neutral" };
+
+/** What the customer has paid so far and what is still to pay. Nothing is pending on cancelled or returned orders. */
+export function paymentSummary(o: { status: OrderStatus; paymentStatus: PaymentStatus; total: unknown; paidAmount: unknown }) {
+  const total = Number(o.total);
+  const paid = o.paymentStatus === "PAID" ? total : Number(o.paidAmount);
+  const open = o.status !== "CANCELLED" && o.status !== "RETURNED" && o.paymentStatus !== "REFUNDED";
+  return { paid, pending: open ? Math.max(0, total - paid) : 0 };
+}
 
 export const inventoryStatusLabels: Record<InventoryStatus, string> = {
   IN_STOCK: "In stock",

@@ -8,6 +8,7 @@ import { actionError, formValues } from "@/server/action-helpers";
 import { createSession, destroySession } from "@/server/auth/session";
 import { PERMISSIONS, assertStaff } from "@/server/auth/staff";
 import { couponSchema, deleteCoupon, saveCoupon } from "@/server/coupons/coupons.service";
+import { deleteExpense, expenseSchema, saveExpense } from "@/server/expenses/expenses.service";
 import { resetCustomerPassword } from "@/server/customers/customers.service";
 import { clearLogin, limitLogin } from "@/server/rate-limit";
 import { deleteReview, setReviewStatus } from "@/server/reviews/reviews.service";
@@ -20,6 +21,7 @@ import { createUnits, deleteUnit, updateUnit } from "@/server/inventory/inventor
 import { deleteMessage, setMessageStatus } from "@/server/messages/messages.service";
 import { updateOrderSchema, type UpdateOrderInput } from "@/server/orders/orders.schema";
 import { updateOrder } from "@/server/orders/orders.service";
+import { addPayment, markRefunded, paymentSchema, removePayment } from "@/server/orders/payments.service";
 import { createProductSchema, updateProductSchema } from "@/server/products/products.schema";
 import {
   createProduct,
@@ -257,7 +259,6 @@ export async function updateOrderAction(_prev: ActionState, formData: FormData):
       courier: "courier" in values ? values.courier : undefined,
       trackingNumber: "trackingNumber" in values ? values.trackingNumber : undefined,
       status: values.status || undefined,
-      paymentStatus: values.paymentStatus || undefined,
       notes: "notes" in values ? values.notes : undefined,
     });
     // optionalString turns "missing" into null: only pass the fields this form really has.
@@ -271,6 +272,31 @@ export async function updateOrderAction(_prev: ActionState, formData: FormData):
   } catch (err) {
     return actionError(err, values);
   }
+}
+
+export async function addPaymentAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const values = formValues(formData);
+  try {
+    const user = await assertStaff(PERMISSIONS.sales);
+    await addPayment(values.id, paymentSchema.parse(values), user.name);
+    refresh();
+    return { ok: true, message: "Payment added." };
+  } catch (err) {
+    return actionError(err, values);
+  }
+}
+
+/** Only admins and managers: a cashier must not be able to hide money that was received. */
+export async function removePaymentAction(formData: FormData): Promise<void> {
+  const user = await assertStaff(PERMISSIONS.catalog);
+  await removePayment(String(formData.get("id")), user.name);
+  refresh();
+}
+
+export async function markRefundedAction(formData: FormData): Promise<void> {
+  const user = await assertStaff(PERMISSIONS.catalog);
+  await markRefunded(String(formData.get("id")), user.name);
+  refresh();
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -343,6 +369,28 @@ export async function saveSettingsAction(_prev: ActionState, formData: FormData)
   } catch (err) {
     return actionError(err, values);
   }
+}
+
+// ------------------------------------------------------------------------------------------------
+// Expenses
+// ------------------------------------------------------------------------------------------------
+
+export async function saveExpenseAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const values = formValues(formData);
+  try {
+    const user = await assertStaff(PERMISSIONS.catalog);
+    await saveExpense(values.id || undefined, expenseSchema.parse(values), user.name);
+    refresh();
+    return { ok: true, message: values.id ? "Expense updated." : "Expense added." };
+  } catch (err) {
+    return actionError(err, values);
+  }
+}
+
+export async function deleteExpenseAction(formData: FormData): Promise<void> {
+  await assertStaff(PERMISSIONS.catalog);
+  await deleteExpense(String(formData.get("id")));
+  refresh();
 }
 
 // ------------------------------------------------------------------------------------------------

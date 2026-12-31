@@ -7,7 +7,7 @@ import { ErrorNotice } from "@/components/ui/ErrorNotice";
 import { inputClass } from "@/components/ui/styles";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { ApiError, api } from "@/lib/api";
-import { cn, conditionLabels, formatPKR } from "@/lib/utils";
+import { cn, conditionLabels, formatPKR, paymentSummary } from "@/lib/utils";
 import type { CreateSaleInput, InventoryUnit, Order, PosUnit } from "@/types";
 
 type PosPaymentMethod = CreateSaleInput["paymentMethod"];
@@ -39,13 +39,16 @@ export function PosTerminal() {
   const [customerPhone, setCustomerPhone] = useState("");
   const [notes, setNotes] = useState("");
   const [cashReceived, setCashReceived] = useState("");
+  /** Part payment: null = the customer pays everything now. */
+  const [paidNow, setPaidNow] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [lastSale, setLastSale] = useState<Order | null>(null);
 
   const subtotal = lines.reduce((sum, l) => sum + l.unitPrice, 0);
   const total = Math.max(0, subtotal - discount);
-  const change = Number(cashReceived) - total;
+  const dueNow = paidNow ?? total;
+  const change = Number(cashReceived) - dueNow;
 
   function addUnit(unit: PosUnit) {
     setLines((prev) => (prev.some((l) => l.unit.id === unit.id) ? prev : [...prev, { unit, unitPrice: defaultPrice(unit) }]));
@@ -103,6 +106,7 @@ export function PosTerminal() {
     setCustomerPhone("");
     setNotes("");
     setCashReceived("");
+    setPaidNow(null);
     setPaymentMethod("CASH");
     setError(null);
     scanRef.current?.focus();
@@ -119,6 +123,11 @@ export function PosTerminal() {
       setError("Enter both customer name and phone, or leave both empty.");
       return;
     }
+    if (paidNow !== null) {
+      if (paidNow <= 0) return setError("Enter the amount the customer pays now.");
+      if (paidNow >= total) return setError("The amount paid now covers the whole bill. Choose Full payment instead.");
+      if (!customerName.trim()) return setError("Enter the customer's name and phone, so you know who has to pay the pending amount.");
+    }
 
     setBusy(true);
     try {
@@ -126,6 +135,7 @@ export function PosTerminal() {
         items: lines.map((l) => ({ serialNumber: l.unit.serialNumber, unitPrice: l.unitPrice })),
         discount,
         paymentMethod,
+        paidNow: paidNow ?? undefined,
         customer: customerName.trim() ? { name: customerName.trim(), phone: customerPhone.trim() } : undefined,
         notes: notes.trim() || undefined,
       });
@@ -173,6 +183,11 @@ export function PosTerminal() {
             <div className="flex-1">
               <p className="font-bold">Sale completed: {formatPKR(lastSale.total)}</p>
               <p className="font-mono text-sm">{lastSale.orderNumber}</p>
+              {paymentSummary(lastSale).pending > 0 && (
+                <p className="mt-1 text-sm font-semibold">
+                  Paid {formatPKR(paymentSummary(lastSale).paid)} · <span className="text-orange-700">Pending {formatPKR(paymentSummary(lastSale).pending)}</span>
+                </p>
+              )}
             </div>
             <div className="flex flex-wrap gap-2">
               <a href={`/invoice/${lastSale.orderNumber}?receipt=1&print=1`} target="_blank" rel="noopener" className={buttonClass({ variant: "dark", size: "sm" })}>
@@ -262,6 +277,35 @@ export function PosTerminal() {
             <span>Total</span>
             <span>{formatPKR(total)}</span>
           </div>
+          <div role="group" aria-label="Full or part payment" className="grid grid-cols-2 gap-1 rounded-full bg-slate-100 p-1">
+            {[
+              { label: "Full payment", part: false },
+              { label: "Part payment", part: true },
+            ].map((o) => (
+              <button
+                key={o.label}
+                type="button"
+                aria-pressed={(paidNow !== null) === o.part}
+                onClick={() => setPaidNow(o.part ? (paidNow ?? 0) : null)}
+                className={cn("h-9 rounded-full font-semibold transition-colors", (paidNow !== null) === o.part ? "bg-white text-brand-ink shadow-sm" : "text-slate-500 hover:text-brand-ink")}
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
+          {paidNow !== null && (
+            <div className="space-y-2 rounded-xl bg-orange-50 p-3">
+              <label className="flex items-center justify-between gap-2">
+                <span className="font-medium text-slate-700">Paid now (Rs)</span>
+                <MoneyInput value={paidNow} onChange={setPaidNow} />
+              </label>
+              <div className="flex justify-between font-bold text-orange-700">
+                <span>Pending</span>
+                <span>{formatPKR(Math.max(0, total - paidNow))}</span>
+              </div>
+              <p className="text-xs text-slate-600">Customer name and phone are needed. Add the rest later in Admin → Orders.</p>
+            </div>
+          )}
           {paymentMethod === "CASH" && lines.length > 0 && (
             <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-3">
               <label className="flex items-center gap-2">
@@ -276,12 +320,12 @@ export function PosTerminal() {
             </div>
           )}
 
-          <div className="flex gap-2 pt-1">
+          <div className="flex flex-wrap gap-2 pt-1">
             <Button variant="outline" onClick={resetBill} disabled={busy || lines.length === 0}>
               Clear
             </Button>
             <Button variant="accent" className="flex-1" onClick={completeSale} disabled={busy || lines.length === 0}>
-              {busy ? "Working…" : `Complete sale · ${formatPKR(total)}`}
+              {busy ? "Working…" : `Complete sale · ${formatPKR(dueNow)}`}
             </Button>
           </div>
         </div>

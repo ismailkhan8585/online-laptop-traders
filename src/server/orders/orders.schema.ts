@@ -1,11 +1,13 @@
 import "server-only";
 import { z } from "zod";
-import { OrderChannel, OrderStatus, PaymentStatus } from "@/generated/prisma/enums";
+import { OrderChannel, OrderStatus } from "@/generated/prisma/enums";
 import { email, optionalString, pagination, pkPhone } from "../schemas";
 
 export const listOrdersQuery = pagination.extend({
   channel: z.enum(OrderChannel).optional(),
   status: z.enum(OrderStatus).optional(),
+  /** DUE = the customer still has money to pay. */
+  payment: z.enum(["DUE"]).optional(),
   search: z.string().trim().min(1).max(100).optional(),
 });
 
@@ -35,7 +37,6 @@ export const trackOrderSchema = z.object({
 
 export const updateOrderSchema = z.object({
   status: z.enum(OrderStatus).optional(),
-  paymentStatus: z.enum(PaymentStatus).optional(),
   notes: optionalString(2000),
   courier: optionalString(100),
   trackingNumber: optionalString(100),
